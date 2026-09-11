@@ -129,7 +129,8 @@ A migration das contas dá um dono provisório aos esquemas criados antes delas.
 
 Deploy pelo Coolify, como recurso Docker Compose a partir deste repositório
 (`compose.prod.yaml`). O Traefik do Coolify publica a app e emite o TLS; as migrations rodam
-no boot da app.
+no boot da app. O Coolify lê o repositório por uma deploy key somente leitura, e um webhook
+do GitHub dispara o deploy a cada push na `main`.
 
 1. A senha do Postgres e o `SESSION_SECRET` são variáveis mágicas do Coolify
    (`SERVICE_PASSWORD_POSTGRES`, `SERVICE_PASSWORD_64_SESSION`): ele gera os valores no
