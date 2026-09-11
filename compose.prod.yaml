@@ -1,13 +1,15 @@
-# Produção via Coolify (Docker Compose). O Traefik do Coolify publica a app e emite o TLS:
-# o domínio é configurado na UI, no serviço "app", porta 3000. Nenhuma porta é exposta aqui.
-# POSTGRES_PASSWORD e SESSION_SECRET são definidos nas variáveis de ambiente do recurso.
+# Produção via Coolify (Docker Compose). O Traefik do Coolify publica a app e emite o TLS; o
+# domínio é configurado na UI, no serviço "app". Nenhuma porta é exposta aqui.
+# As variáveis SERVICE_* são "mágicas" do Coolify: ele gera e guarda os valores no primeiro
+# deploy, então nenhum segredo é digitado nem versionado.
 services:
   app:
     build: .
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgres://exquematatico:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@postgres:5432/exquematatico
-      SESSION_SECRET: ${SESSION_SECRET:?defina SESSION_SECRET}
+      - SERVICE_FQDN_APP_3000
+      - DATABASE_URL=postgres://exquematatico:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/exquematatico
+      - SESSION_SECRET=${SERVICE_PASSWORD_64_SESSION}
     depends_on:
       postgres:
         condition: service_healthy
@@ -22,9 +24,9 @@ services:
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: exquematatico
-      POSTGRES_USER: exquematatico
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      - POSTGRES_DB=exquematatico
+      - POSTGRES_USER=exquematatico
+      - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
     volumes:
       # Postgres 18 guarda os dados em /var/lib/postgresql/18/docker; o volume monta o pai.
       - dados:/var/lib/postgresql

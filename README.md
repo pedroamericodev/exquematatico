@@ -131,7 +131,9 @@ Deploy pelo Coolify, como recurso Docker Compose a partir deste repositório
 (`compose.prod.yaml`). O Traefik do Coolify publica a app e emite o TLS; as migrations rodam
 no boot da app.
 
-1. No recurso, defina as variáveis `POSTGRES_PASSWORD` e `SESSION_SECRET` (32+ caracteres).
+1. A senha do Postgres e o `SESSION_SECRET` são variáveis mágicas do Coolify
+   (`SERVICE_PASSWORD_POSTGRES`, `SERVICE_PASSWORD_64_SESSION`): ele gera os valores no
+   primeiro deploy.
 2. No serviço `app`, configure o domínio com a porta 3000.
 3. Depois do primeiro deploy, crie a conta premium e convites dentro do container da app
    (a senha é pedida no terminal):
