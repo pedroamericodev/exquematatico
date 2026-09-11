@@ -69,6 +69,19 @@ export async function cadastrar(codigo: string, email: string, senha: string): P
   });
 }
 
+export class SenhaIncorreta extends Error {}
+
+/** Troca a senha da própria conta, conferindo a atual. A sessão continua valendo. */
+export async function trocarSenha(usuarioId: number, atual: string, nova: string): Promise<void> {
+  const linha = await db.query.usuario.findFirst({ where: eq(usuario.id, usuarioId) });
+  if (!linha || !(await senhaConfere(atual, linha?.senha_hash ?? null))) {
+    throw new SenhaIncorreta("Senha atual incorreta.");
+  }
+  validarCredenciais(linha.email, nova);
+  if (nova === atual) throw new ErroValidacao("A senha nova é igual à atual.");
+  await db.update(usuario).set({ senha_hash: await gerarHashSenha(nova) }).where(eq(usuario.id, usuarioId));
+}
+
 // Sem 0/O e 1/I: o código é digitado a partir de uma mensagem.
 const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 

@@ -460,3 +460,27 @@ describe("cadastro", () => {
     assert.equal((await cadastrar({ convite, email: "sem-arroba", senha: SENHA })).status, 400);
   });
 });
+
+describe("troca de senha", () => {
+  test("troca a senha, invalida a antiga e mantém a sessão", async () => {
+    const email = `senha-${randomBytes(4).toString("hex")}@teste.local`;
+    const nova = randomBytes(12).toString("hex");
+    await sql`INSERT INTO usuario (email, senha_hash, plano) VALUES (${email}, ${await gerarHashSenha(SENHA)}, 'premium')`;
+    const sessao = cookieDe(await login(email, SENHA));
+
+    assert.equal((await req("PATCH", "/api/auth/senha", { atual: "errada", nova }, sessao)).status, 401);
+    assert.equal((await req("PATCH", "/api/auth/senha", { atual: SENHA, nova: "curta" }, sessao)).status, 400);
+    assert.equal((await req("PATCH", "/api/auth/senha", { atual: SENHA, nova: SENHA }, sessao)).status, 400);
+    assert.equal((await req("PATCH", "/api/auth/senha", { atual: SENHA, nova }, sessao)).status, 204);
+
+    assert.equal((await login(email, SENHA)).status, 401);
+    assert.equal((await login(email, nova)).status, 204);
+    // A sessão aberta continua valendo: o cookie não depende da senha.
+    assert.equal((await req("GET", "/api/esquemas", undefined, sessao)).status, 200);
+  });
+
+  test("sem sessão devolve 401", async () => {
+    const r = await req("PATCH", "/api/auth/senha", { atual: SENHA, nova: "outra-senha-123" }, null);
+    assert.equal(r.status, 401);
+  });
+});

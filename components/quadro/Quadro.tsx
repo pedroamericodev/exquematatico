@@ -21,7 +21,7 @@ import {
 import Marca from "../Marca";
 import Cabecalho from "./Cabecalho";
 import Campo, { type AcoesCampo } from "./Campo";
-import { DialogoEsquema, DialogoVariacao, type DadosEsquema } from "./Dialogos";
+import { DialogoConta, DialogoEsquema, DialogoVariacao, type DadosEsquema } from "./Dialogos";
 import Inspector, { type AcoesInspector } from "./Inspector";
 import Lateral, { type AcaoPlano } from "./Lateral";
 import Rail from "./Rail";
@@ -49,7 +49,7 @@ function deslocamento(ev: React.KeyboardEvent | KeyboardEvent) {
 const mensagemDe = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 // Conta free: o quadro roda sobre uma API local em memória e nada vai ao servidor.
-export default function Quadro({ plano }: { plano: "free" | "premium" }) {
+export default function Quadro({ plano, email }: { plano: "free" | "premium"; email: string }) {
   const router = useRouter();
   const [api] = useState(() => (plano === "premium" ? apiRemota : criarApiLocal()));
   const [estado, dispatch] = useReducer(reducer, estadoInicial);
@@ -62,6 +62,7 @@ export default function Quadro({ plano }: { plano: "free" | "premium" }) {
   const [toast, setToast] = useState({ texto: "", visivel: false });
   const [dialogoEsquema, setDialogoEsquema] = useState({ aberto: false, esquema: null as Esquema | null, erro: "" });
   const [dialogoVariacao, setDialogoVariacao] = useState({ aberto: false, erro: "" });
+  const [dialogoConta, setDialogoConta] = useState({ aberto: false, erro: "" });
 
   // Listeners da window leem o estado por aqui; o layout effect roda antes do próximo evento.
   useLayoutEffect(() => {
@@ -278,6 +279,20 @@ export default function Quadro({ plano }: { plano: "free" | "premium" }) {
         },
         () => mostrarToast("Plano excluído"),
       );
+    }
+  }
+
+  async function trocarSenha(atual: string, nova: string) {
+    if (ocupadoRef.current) return;
+    ocupadoRef.current = true;
+    try {
+      await apiRemota.trocarSenha(atual, nova);
+      setDialogoConta({ aberto: false, erro: "" });
+      mostrarToast("Senha alterada");
+    } catch (e) {
+      falhou(e, (erro) => setDialogoConta((d) => ({ ...d, erro })));
+    } finally {
+      ocupadoRef.current = false;
     }
   }
 
@@ -527,6 +542,9 @@ export default function Quadro({ plano }: { plano: "free" | "premium" }) {
               Conta free
             </span>
           )}
+          <button className="btn" type="button" onClick={() => setDialogoConta({ aberto: true, erro: "" })}>
+            Conta
+          </button>
           <button className="btn" type="button" onClick={sair}>
             Sair
           </button>
@@ -577,6 +595,14 @@ export default function Quadro({ plano }: { plano: "free" | "premium" }) {
         erro={dialogoEsquema.erro}
         aoFechar={() => setDialogoEsquema((d) => ({ ...d, aberto: false }))}
         aoSalvar={salvarEsquema}
+      />
+      <DialogoConta
+        aberto={dialogoConta.aberto}
+        email={email}
+        plano={plano}
+        erro={dialogoConta.erro}
+        aoFechar={() => setDialogoConta((d) => ({ ...d, aberto: false }))}
+        aoTrocarSenha={trocarSenha}
       />
       <DialogoVariacao
         aberto={dialogoVariacao.aberto}

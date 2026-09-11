@@ -112,6 +112,63 @@ function FormEsquema({ esquema, erro, aoFechar, aoSalvar }: Omit<PropsEsquema, "
   );
 }
 
+export function DialogoConta({
+  aberto,
+  email,
+  plano,
+  erro,
+  aoFechar,
+  aoTrocarSenha,
+}: {
+  aberto: boolean;
+  email: string;
+  plano: string;
+  erro: string;
+  aoFechar: () => void;
+  aoTrocarSenha: (atual: string, nova: string) => void;
+}) {
+  return (
+    <Dialogo aberto={aberto} aoFechar={aoFechar} className="dialogo dialogo-estreito">
+      {aberto && (
+        <form
+          method="dialog"
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            aoTrocarSenha(campo(ev.currentTarget, "atual"), campo(ev.currentTarget, "nova"));
+          }}
+        >
+          <div className="dialogo-cabecalho">
+            <h2>Sua conta</h2>
+            <p className="dialogo-nota">
+              {email} · plano {plano}
+            </p>
+          </div>
+          <div className="dialogo-corpo">
+            <label>
+              <span className="rotulo">Senha atual</span>
+              <input name="atual" type="password" autoComplete="current-password" required />
+            </label>
+            <label>
+              <span className="rotulo">Senha nova</span>
+              <input name="nova" type="password" autoComplete="new-password" minLength={8} required />
+            </label>
+            <p className="mensagem">A senha nova precisa ter pelo menos 8 caracteres.</p>
+            <p className="mensagem erro">{erro}</p>
+          </div>
+          <div className="dialogo-acoes">
+            <button className="btn" type="button" onClick={aoFechar}>
+              Cancelar
+            </button>
+            <button className="btn btn-primario" type="submit">
+              Trocar senha
+            </button>
+          </div>
+        </form>
+      )}
+    </Dialogo>
+  );
+}
+
 export function DialogoVariacao({
   aberto,
   erro,

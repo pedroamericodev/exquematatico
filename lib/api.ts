@@ -43,8 +43,10 @@ export const api = {
   excluirVariacao: (esquemaId: number, variacaoId: number) =>
     requisitar<null>("/esquemas/" + esquemaId + "/variacoes/" + variacaoId, { method: "DELETE" }),
 
+  trocarSenha: (atual: string, nova: string) =>
+    requisitar<null>("/auth/senha", comJson("PATCH", { atual, nova })),
   sair: () => fetch("/api/auth/logout", { method: "POST" }),
 };
 
 /** O que o quadro usa da API; a conta free recebe uma implementação local (api-local.ts). */
-export type ApiQuadro = Omit<typeof api, "sair">;
+export type ApiQuadro = Omit<typeof api, "sair" | "trocarSenha">;
