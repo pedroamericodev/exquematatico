@@ -1,0 +1,145 @@
+# ExquemaTatico
+
+Quadro tático de futebol digital. O usuário monta esquemas, posiciona os dois times num campo
+arrastando fichas, desenha setas de movimentação e passe, zonas e notas, e salva numa
+biblioteca pessoal.
+
+Port do MVP acadêmico (Flask + SQLite + JavaScript puro) para uma aplicação única em Next.js e
+PostgreSQL, com o mesmo comportamento e o mesmo contrato de API. O visual é o do MVP, exceto a
+lista de planos: as ações do plano (editar, duplicar, recarregar, excluir) e o "Novo plano"
+ficam nela, no lugar do menu ⋯ do quadro.
+
+## Contas
+
+- **Cadastro fechado**: cada conta nasce de um convite de uso único (`/cadastro`).
+- **Free**: usa o quadro inteiro com uma tática por vez, mas nada vai ao servidor. A tática fica
+  em memória e se perde ao recarregar a página; Salvar e Duplicar avisam que são da premium.
+- **Premium**: planos salvos e ilimitados. Por enquanto a promoção é feita no banco:
+
+  ```sql
+  UPDATE usuario SET plano = 'premium' WHERE email = 'alguem@exemplo.com';
+  ```
+
+  O plano é lido a cada requisição, então a mudança vale sem novo login.
+
+## Stack
+
+- Next.js 16 (App Router) e React 19, em TypeScript.
+- API em Route Handlers sob `/api`.
+- PostgreSQL 18 com Drizzle ORM (driver `postgres`) e validação com Zod.
+- Testes com o runner nativo do Node (`node:test`), executados via `tsx`.
+- Produção: Docker Compose com o build standalone do Next, Postgres e Caddy (TLS automático).
+
+## Estrutura
+
+```
+app/                  páginas (quadro, login, cadastro) e Route Handlers em app/api
+components/quadro/    o quadro em React: lista, campo, inspector, diálogos
+lib/
+  db/                 schema Drizzle, conexão e migração no boot
+  regras.ts           regras de negócio sem banco (servidor e modo free)
+  esquemas.ts         persistência dos esquemas, sempre restrita ao dono
+  usuarios.ts         login, cadastro por convite e usuário da sessão
+  sessao.ts           cookie de sessão assinado e hash de senha
+  api-local.ts        API em memória da conta free
+  validacao.ts        validação de forma do payload (Zod)
+  formacao.ts         string de formação -> posições dos 11 jogadores
+  quadro/estado.ts    estado do quadro, histórico e transições (reducer)
+  campo.ts            geometria do campo e das setas
+drizzle/              migrations SQL geradas pelo drizzle-kit
+scripts/              contas, convites e seed
+tests/                paridade da formação, modo free e checagens HTTP das rotas
+```
+
+## Execução local
+
+Requer Node 24 e Docker.
+
+1. Copie `.env.example` para `.env` e preencha `POSTGRES_PASSWORD` (a mesma senha dentro de
+   `DATABASE_URL`) e `SESSION_SECRET`.
+2. Suba o Postgres: `docker compose up -d`.
+3. Instale as dependências: `npm install`.
+4. Rode `npm run dev` e abra `http://localhost:3000`. As migrations são aplicadas ao subir o
+   servidor.
+5. Crie sua conta: `npm run usuario -- voce@exemplo.com --premium` (a senha é pedida no
+   terminal).
+6. Opcional: `npm run db:seed -- voce@exemplo.com` cria dois esquemas de exemplo na conta.
+
+Convites para novas contas: `npm run convite -- [quantidade]`.
+
+## Testes
+
+```powershell
+npm test
+```
+
+Faz o build de produção e roda três suítes:
+
+- `tests/formacao.test.ts` compara a geração de formações com uma fixture produzida pelo código
+  Python do MVP. As constantes de posicionamento foram calibradas na tela e precisam bater.
+- `tests/api-local.test.ts` cobre o modo free: uma tática, as mesmas regras do servidor, nada
+  salvo.
+- `tests/rotas.test.ts` porta as checagens HTTP do MVP e cobre contas, isolamento entre donos,
+  plano free e cadastro. Sobe o `server.js` do build standalone na porta 3100 contra o banco
+  `<nome do banco>_teste` (criado se não existir). Recusa rodar contra um banco cujo nome não
+  termine em `_teste`.
+
+## API
+
+Erros sempre vêm como `{"erro": "mensagem"}`, inclusive 404 de rota e 405.
+
+| Método | Rota                                        | Resposta                                     |
+| ------ | ------------------------------------------- | -------------------------------------------- |
+| GET    | `/api/esquemas?tipo=`                       | 200 lista com variações; 400 se tipo inválido |
+| GET    | `/api/esquemas/{id}`                        | 200, 404                                     |
+| POST   | `/api/esquemas`                             | 201 com as três variações geradas, 400       |
+| PUT    | `/api/esquemas/{id}`                        | 200, 400, 404                                |
+| DELETE | `/api/esquemas/{id}`                        | 204, 404                                     |
+| POST   | `/api/esquemas/{id}/duplicar`               | 201 "Cópia de {nome}", 404                   |
+| POST   | `/api/esquemas/{id}/variacoes`              | 201 esquema completo, 400, 404               |
+| PUT    | `/api/esquemas/{id}/variacoes/{variacaoId}` | 200 esquema completo, 400, 404               |
+| DELETE | `/api/esquemas/{id}/variacoes/{variacaoId}` | 204, 400 se fixa, 404                        |
+| POST   | `/api/auth/login`                           | 204 e cookie de sessão; 401; 429 após 5 falhas |
+| POST   | `/api/auth/cadastro`                        | 201 e cookie; 400 convite ou dados inválidos; 409 email em uso; 429 |
+| POST   | `/api/auth/logout`                          | 204                                          |
+
+As rotas de esquema exigem sessão (401 sem ela) e só enxergam os esquemas da própria conta:
+esquema de outra conta responde 404. Rotas que gravam respondem 403 para a conta free. As
+regras de negócio, as mensagens de erro e o formato dos payloads são os do MVP.
+
+Diferenças em relação ao MVP:
+
+- Prefixo `/api` nas rotas.
+- Contas com cookie de sessão `HttpOnly`, válido por 30 dias. Trocar `SESSION_SECRET` invalida
+  todas as sessões.
+- Sem CORS: o front é servido pela mesma origem.
+- Sem Swagger.
+- A validação de forma não converte tipos: `"5"` num campo numérico é recusado com 400.
+
+## Banco
+
+O schema fica em `lib/db/schema.ts`. Depois de alterá-lo, `npm run db:generate` gera a
+migration SQL em `drizzle/`, que é versionada e aplicada automaticamente quando o servidor sobe
+(`instrumentation.ts`).
+
+A migration das contas dá um dono provisório aos esquemas criados antes delas. O
+`npm run usuario` transfere esses esquemas para a conta criada e remove o provisório.
+
+## Produção
+
+Deploy pelo Coolify, como recurso Docker Compose a partir deste repositório
+(`compose.prod.yaml`). O Traefik do Coolify publica a app e emite o TLS; as migrations rodam
+no boot da app.
+
+1. No recurso, defina as variáveis `POSTGRES_PASSWORD` e `SESSION_SECRET` (32+ caracteres).
+2. No serviço `app`, configure o domínio com a porta 3000.
+3. Depois do primeiro deploy, crie a conta premium e convites dentro do container da app
+   (a senha é pedida no terminal):
+
+   ```bash
+   docker exec -it <container-da-app> node ferramentas/usuario.mjs voce@exemplo.com --premium
+   docker exec -it <container-da-app> node ferramentas/convite.mjs 3
+   ```
+
+Backup do banco: `docker exec <container-do-postgres> pg_dump -U exquematatico exquematatico >
+backup.sql`.

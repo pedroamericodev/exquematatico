@@ -1,0 +1,38 @@
+# Produção via Coolify (Docker Compose). O Traefik do Coolify publica a app e emite o TLS:
+# o domínio é configurado na UI, no serviço "app", porta 3000. Nenhuma porta é exposta aqui.
+# POSTGRES_PASSWORD e SESSION_SECRET são definidos nas variáveis de ambiente do recurso.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://exquematatico:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@postgres:5432/exquematatico
+      SESSION_SECRET: ${SESSION_SECRET:?defina SESSION_SECRET}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3000/login || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: exquematatico
+      POSTGRES_USER: exquematatico
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    volumes:
+      # Postgres 18 guarda os dados em /var/lib/postgresql/18/docker; o volume monta o pai.
+      - dados:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U exquematatico -d exquematatico"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  dados:

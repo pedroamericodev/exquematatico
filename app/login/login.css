@@ -1,0 +1,21 @@
+/* Telas de login e cadastro: reaproveitam .dialogo e os tokens do styles.css, sem o <dialog>. */
+.login { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.login .dialogo { max-width: 340px; }
+.login .marca { margin-bottom: 4px; }
+/* O styles.css só estiliza os tipos de input que o quadro usa. */
+.login input[type="password"],
+.login input[type="email"] {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  background: var(--ink);
+  color: var(--chalk);
+  font-size: 13px;
+}
+.login input[type="password"]:focus,
+.login input[type="email"]:focus { border-color: var(--chalk); }
+.login .login-convite { font-family: var(--mono); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.login-acoes { justify-content: space-between; align-items: center; }
+.login-troca { color: var(--chalk-3); font-size: 12px; text-decoration: none; }
+.login-troca:hover { color: var(--chalk); }

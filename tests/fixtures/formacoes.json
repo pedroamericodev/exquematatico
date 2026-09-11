@@ -1,0 +1,8295 @@
+{
+ "validas": {
+  "4-3-3": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 13.6,
+      "y": 18.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 39.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 60.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 13.6,
+      "y": 81.5
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 21.2,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 28.8,
+      "y": 33.2
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 28.8,
+      "y": 66.8
+     },
+     {
+      "numero": 9,
+      "papel": "PD",
+      "x": 36.4,
+      "y": 16.4
+     },
+     {
+      "numero": 10,
+      "papel": "PE",
+      "x": 36.4,
+      "y": 83.6
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 20.6,
+      "y": 18.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 20.6,
+      "y": 39.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 20.6,
+      "y": 60.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 20.6,
+      "y": 81.5
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 28.2,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 35.8,
+      "y": 33.2
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 35.8,
+      "y": 66.8
+     },
+     {
+      "numero": 9,
+      "papel": "PD",
+      "x": 43.4,
+      "y": 16.4
+     },
+     {
+      "numero": 10,
+      "papel": "PE",
+      "x": 43.4,
+      "y": 83.6
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 18.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 39.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 60.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 81.5
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 17.6,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 25.2,
+      "y": 33.2
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 25.2,
+      "y": 66.8
+     },
+     {
+      "numero": 9,
+      "papel": "PD",
+      "x": 32.8,
+      "y": 16.4
+     },
+     {
+      "numero": 10,
+      "papel": "PE",
+      "x": 32.8,
+      "y": 83.6
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 36.4,
+      "y": 50.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 86.4,
+      "y": 81.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 60.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 39.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 86.4,
+      "y": 18.5
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 78.8,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 71.2,
+      "y": 66.8
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 71.2,
+      "y": 33.2
+     },
+     {
+      "numero": 9,
+      "papel": "PD",
+      "x": 63.6,
+      "y": 83.6
+     },
+     {
+      "numero": 10,
+      "papel": "PE",
+      "x": 63.6,
+      "y": 16.4
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 81.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 60.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 39.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 18.5
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 82.4,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 74.8,
+      "y": 66.8
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 74.8,
+      "y": 33.2
+     },
+     {
+      "numero": 9,
+      "papel": "PD",
+      "x": 67.2,
+      "y": 83.6
+     },
+     {
+      "numero": 10,
+      "papel": "PE",
+      "x": 67.2,
+      "y": 16.4
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 63.6,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 80.9,
+      "y": 81.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 80.9,
+      "y": 60.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 80.9,
+      "y": 39.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 80.9,
+      "y": 18.5
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 73.3,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 65.7,
+      "y": 66.8
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 65.7,
+      "y": 33.2
+     },
+     {
+      "numero": 9,
+      "papel": "PD",
+      "x": 58.1,
+      "y": 83.6
+     },
+     {
+      "numero": 10,
+      "papel": "PE",
+      "x": 58.1,
+      "y": 16.4
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 54.5,
+      "y": 50.0
+     }
+    ]
+   }
+  },
+  "4-4-2": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 13.6,
+      "y": 18.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 39.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 60.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 13.6,
+      "y": 81.5
+     },
+     {
+      "numero": 6,
+      "papel": "MD",
+      "x": 28.8,
+      "y": 18.5
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 28.8,
+      "y": 39.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 28.8,
+      "y": 60.5
+     },
+     {
+      "numero": 9,
+      "papel": "ME",
+      "x": 28.8,
+      "y": 81.5
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 39.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 60.5
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 16.6,
+      "y": 18.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 16.6,
+      "y": 39.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 16.6,
+      "y": 60.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 16.6,
+      "y": 81.5
+     },
+     {
+      "numero": 6,
+      "papel": "MD",
+      "x": 31.8,
+      "y": 18.5
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 31.8,
+      "y": 39.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 31.8,
+      "y": 60.5
+     },
+     {
+      "numero": 9,
+      "papel": "ME",
+      "x": 31.8,
+      "y": 81.5
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 39.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 60.5
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 18.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 39.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 60.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 81.5
+     },
+     {
+      "numero": 6,
+      "papel": "MD",
+      "x": 25.2,
+      "y": 18.5
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 25.2,
+      "y": 39.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 25.2,
+      "y": 60.5
+     },
+     {
+      "numero": 9,
+      "papel": "ME",
+      "x": 25.2,
+      "y": 81.5
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 40.4,
+      "y": 39.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 40.4,
+      "y": 60.5
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 86.4,
+      "y": 81.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 60.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 39.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 86.4,
+      "y": 18.5
+     },
+     {
+      "numero": 6,
+      "papel": "MD",
+      "x": 71.2,
+      "y": 81.5
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 71.2,
+      "y": 60.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 71.2,
+      "y": 39.5
+     },
+     {
+      "numero": 9,
+      "papel": "ME",
+      "x": 71.2,
+      "y": 18.5
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 60.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 39.5
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 81.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 60.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 39.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 18.5
+     },
+     {
+      "numero": 6,
+      "papel": "MD",
+      "x": 74.8,
+      "y": 81.5
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 74.8,
+      "y": 60.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 74.8,
+      "y": 39.5
+     },
+     {
+      "numero": 9,
+      "papel": "ME",
+      "x": 74.8,
+      "y": 18.5
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 59.6,
+      "y": 60.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 59.6,
+      "y": 39.5
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 83.4,
+      "y": 81.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.4,
+      "y": 60.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.4,
+      "y": 39.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 83.4,
+      "y": 18.5
+     },
+     {
+      "numero": 6,
+      "papel": "MD",
+      "x": 68.2,
+      "y": 81.5
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 68.2,
+      "y": 60.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 68.2,
+      "y": 39.5
+     },
+     {
+      "numero": 9,
+      "papel": "ME",
+      "x": 68.2,
+      "y": 18.5
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 60.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 39.5
+     }
+    ]
+   }
+  },
+  "4-2-3-1": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 13.6,
+      "y": 18.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 39.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 60.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 13.6,
+      "y": 81.5
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 21.2,
+      "y": 33.2
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 21.2,
+      "y": 66.8
+     },
+     {
+      "numero": 8,
+      "papel": "PD",
+      "x": 36.4,
+      "y": 16.4
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 36.4,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "PE",
+      "x": 36.4,
+      "y": 83.6
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 20.6,
+      "y": 18.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 20.6,
+      "y": 39.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 20.6,
+      "y": 60.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 20.6,
+      "y": 81.5
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 28.2,
+      "y": 33.2
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 28.2,
+      "y": 66.8
+     },
+     {
+      "numero": 8,
+      "papel": "PD",
+      "x": 43.4,
+      "y": 16.4
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 43.4,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "PE",
+      "x": 43.4,
+      "y": 83.6
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 18.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 39.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 60.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 81.5
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 17.6,
+      "y": 33.2
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 17.6,
+      "y": 66.8
+     },
+     {
+      "numero": 8,
+      "papel": "PD",
+      "x": 32.8,
+      "y": 16.4
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 32.8,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "PE",
+      "x": 32.8,
+      "y": 83.6
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 36.4,
+      "y": 50.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 86.4,
+      "y": 81.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 60.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 39.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 86.4,
+      "y": 18.5
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 78.8,
+      "y": 66.8
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 78.8,
+      "y": 33.2
+     },
+     {
+      "numero": 8,
+      "papel": "PD",
+      "x": 63.6,
+      "y": 83.6
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 63.6,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "PE",
+      "x": 63.6,
+      "y": 16.4
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 81.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 60.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 39.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 18.5
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 82.4,
+      "y": 66.8
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 82.4,
+      "y": 33.2
+     },
+     {
+      "numero": 8,
+      "papel": "PD",
+      "x": 67.2,
+      "y": 83.6
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 67.2,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "PE",
+      "x": 67.2,
+      "y": 16.4
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 63.6,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LD",
+      "x": 80.9,
+      "y": 81.5
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 80.9,
+      "y": 60.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 80.9,
+      "y": 39.5
+     },
+     {
+      "numero": 5,
+      "papel": "LE",
+      "x": 80.9,
+      "y": 18.5
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 73.3,
+      "y": 66.8
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 73.3,
+      "y": 33.2
+     },
+     {
+      "numero": 8,
+      "papel": "PD",
+      "x": 58.1,
+      "y": 83.6
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 58.1,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "PE",
+      "x": 58.1,
+      "y": 16.4
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 54.5,
+      "y": 50.0
+     }
+    ]
+   }
+  },
+  "3-5-2": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 33.2
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 66.8
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 21.2,
+      "y": 16.4
+     },
+     {
+      "numero": 6,
+      "papel": "LE",
+      "x": 21.2,
+      "y": 83.6
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 28.8,
+      "y": 33.2
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 28.8,
+      "y": 50.0
+     },
+     {
+      "numero": 9,
+      "papel": "MC",
+      "x": 28.8,
+      "y": 66.8
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 39.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 60.5
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 16.6,
+      "y": 33.2
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 16.6,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 16.6,
+      "y": 66.8
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 24.2,
+      "y": 16.4
+     },
+     {
+      "numero": 6,
+      "papel": "LE",
+      "x": 24.2,
+      "y": 83.6
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 31.8,
+      "y": 33.2
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 31.8,
+      "y": 50.0
+     },
+     {
+      "numero": 9,
+      "papel": "MC",
+      "x": 31.8,
+      "y": 66.8
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 39.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 60.5
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 33.2
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 66.8
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 17.6,
+      "y": 16.4
+     },
+     {
+      "numero": 6,
+      "papel": "LE",
+      "x": 17.6,
+      "y": 83.6
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 25.2,
+      "y": 33.2
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 25.2,
+      "y": 50.0
+     },
+     {
+      "numero": 9,
+      "papel": "MC",
+      "x": 25.2,
+      "y": 66.8
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 40.4,
+      "y": 39.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 40.4,
+      "y": 60.5
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 66.8
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 33.2
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 78.8,
+      "y": 83.6
+     },
+     {
+      "numero": 6,
+      "papel": "LE",
+      "x": 78.8,
+      "y": 16.4
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 71.2,
+      "y": 66.8
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 71.2,
+      "y": 50.0
+     },
+     {
+      "numero": 9,
+      "papel": "MC",
+      "x": 71.2,
+      "y": 33.2
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 60.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 39.5
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 66.8
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 33.2
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 82.4,
+      "y": 83.6
+     },
+     {
+      "numero": 6,
+      "papel": "LE",
+      "x": 82.4,
+      "y": 16.4
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 74.8,
+      "y": 66.8
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 74.8,
+      "y": 50.0
+     },
+     {
+      "numero": 9,
+      "papel": "MC",
+      "x": 74.8,
+      "y": 33.2
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 59.6,
+      "y": 60.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 59.6,
+      "y": 39.5
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 83.4,
+      "y": 66.8
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.4,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.4,
+      "y": 33.2
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 75.8,
+      "y": 83.6
+     },
+     {
+      "numero": 6,
+      "papel": "LE",
+      "x": 75.8,
+      "y": 16.4
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 68.2,
+      "y": 66.8
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 68.2,
+      "y": 50.0
+     },
+     {
+      "numero": 9,
+      "papel": "MC",
+      "x": 68.2,
+      "y": 33.2
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 60.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 39.5
+     }
+    ]
+   }
+  },
+  "3-1-4-2": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 33.2
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 66.8
+     },
+     {
+      "numero": 5,
+      "papel": "VOL",
+      "x": 21.2,
+      "y": 50.0
+     },
+     {
+      "numero": 6,
+      "papel": "MD",
+      "x": 28.8,
+      "y": 16.4
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 28.8,
+      "y": 39.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 28.8,
+      "y": 60.5
+     },
+     {
+      "numero": 9,
+      "papel": "ME",
+      "x": 28.8,
+      "y": 83.6
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 39.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 60.5
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 16.6,
+      "y": 33.2
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 16.6,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 16.6,
+      "y": 66.8
+     },
+     {
+      "numero": 5,
+      "papel": "VOL",
+      "x": 24.2,
+      "y": 50.0
+     },
+     {
+      "numero": 6,
+      "papel": "MD",
+      "x": 31.8,
+      "y": 16.4
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 31.8,
+      "y": 39.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 31.8,
+      "y": 60.5
+     },
+     {
+      "numero": 9,
+      "papel": "ME",
+      "x": 31.8,
+      "y": 83.6
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 39.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 60.5
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 33.2
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 66.8
+     },
+     {
+      "numero": 5,
+      "papel": "VOL",
+      "x": 17.6,
+      "y": 50.0
+     },
+     {
+      "numero": 6,
+      "papel": "MD",
+      "x": 25.2,
+      "y": 16.4
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 25.2,
+      "y": 39.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 25.2,
+      "y": 60.5
+     },
+     {
+      "numero": 9,
+      "papel": "ME",
+      "x": 25.2,
+      "y": 83.6
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 40.4,
+      "y": 39.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 40.4,
+      "y": 60.5
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 66.8
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 33.2
+     },
+     {
+      "numero": 5,
+      "papel": "VOL",
+      "x": 78.8,
+      "y": 50.0
+     },
+     {
+      "numero": 6,
+      "papel": "MD",
+      "x": 71.2,
+      "y": 83.6
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 71.2,
+      "y": 60.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 71.2,
+      "y": 39.5
+     },
+     {
+      "numero": 9,
+      "papel": "ME",
+      "x": 71.2,
+      "y": 16.4
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 60.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 39.5
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 66.8
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 33.2
+     },
+     {
+      "numero": 5,
+      "papel": "VOL",
+      "x": 82.4,
+      "y": 50.0
+     },
+     {
+      "numero": 6,
+      "papel": "MD",
+      "x": 74.8,
+      "y": 83.6
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 74.8,
+      "y": 60.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 74.8,
+      "y": 39.5
+     },
+     {
+      "numero": 9,
+      "papel": "ME",
+      "x": 74.8,
+      "y": 16.4
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 59.6,
+      "y": 60.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 59.6,
+      "y": 39.5
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 83.4,
+      "y": 66.8
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.4,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.4,
+      "y": 33.2
+     },
+     {
+      "numero": 5,
+      "papel": "VOL",
+      "x": 75.8,
+      "y": 50.0
+     },
+     {
+      "numero": 6,
+      "papel": "MD",
+      "x": 68.2,
+      "y": 83.6
+     },
+     {
+      "numero": 7,
+      "papel": "MC",
+      "x": 68.2,
+      "y": 60.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 68.2,
+      "y": 39.5
+     },
+     {
+      "numero": 9,
+      "papel": "ME",
+      "x": 68.2,
+      "y": 16.4
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 60.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 39.5
+     }
+    ]
+   }
+  },
+  "5-4-1": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 33.2
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 13.6,
+      "y": 66.8
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 13.6,
+      "y": 16.4
+     },
+     {
+      "numero": 6,
+      "papel": "LE",
+      "x": 13.6,
+      "y": 83.6
+     },
+     {
+      "numero": 7,
+      "papel": "MD",
+      "x": 28.8,
+      "y": 18.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 28.8,
+      "y": 39.5
+     },
+     {
+      "numero": 9,
+      "papel": "MC",
+      "x": 28.8,
+      "y": 60.5
+     },
+     {
+      "numero": 10,
+      "papel": "ME",
+      "x": 28.8,
+      "y": 81.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 20.6,
+      "y": 33.2
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 20.6,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 20.6,
+      "y": 66.8
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 20.6,
+      "y": 16.4
+     },
+     {
+      "numero": 6,
+      "papel": "LE",
+      "x": 20.6,
+      "y": 83.6
+     },
+     {
+      "numero": 7,
+      "papel": "MD",
+      "x": 35.8,
+      "y": 18.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 35.8,
+      "y": 39.5
+     },
+     {
+      "numero": 9,
+      "papel": "MC",
+      "x": 35.8,
+      "y": 60.5
+     },
+     {
+      "numero": 10,
+      "papel": "ME",
+      "x": 35.8,
+      "y": 81.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 33.2
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 66.8
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 16.4
+     },
+     {
+      "numero": 6,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 83.6
+     },
+     {
+      "numero": 7,
+      "papel": "MD",
+      "x": 25.2,
+      "y": 18.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 25.2,
+      "y": 39.5
+     },
+     {
+      "numero": 9,
+      "papel": "MC",
+      "x": 25.2,
+      "y": 60.5
+     },
+     {
+      "numero": 10,
+      "papel": "ME",
+      "x": 25.2,
+      "y": 81.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 36.4,
+      "y": 50.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 66.8
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.4,
+      "y": 33.2
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 86.4,
+      "y": 83.6
+     },
+     {
+      "numero": 6,
+      "papel": "LE",
+      "x": 86.4,
+      "y": 16.4
+     },
+     {
+      "numero": 7,
+      "papel": "MD",
+      "x": 71.2,
+      "y": 81.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 71.2,
+      "y": 60.5
+     },
+     {
+      "numero": 9,
+      "papel": "MC",
+      "x": 71.2,
+      "y": 39.5
+     },
+     {
+      "numero": 10,
+      "papel": "ME",
+      "x": 71.2,
+      "y": 18.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 66.8
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 33.2
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 83.6
+     },
+     {
+      "numero": 6,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 16.4
+     },
+     {
+      "numero": 7,
+      "papel": "MD",
+      "x": 74.8,
+      "y": 81.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 74.8,
+      "y": 60.5
+     },
+     {
+      "numero": 9,
+      "papel": "MC",
+      "x": 74.8,
+      "y": 39.5
+     },
+     {
+      "numero": 10,
+      "papel": "ME",
+      "x": 74.8,
+      "y": 18.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 63.6,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 80.9,
+      "y": 66.8
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 80.9,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 80.9,
+      "y": 33.2
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 80.9,
+      "y": 83.6
+     },
+     {
+      "numero": 6,
+      "papel": "LE",
+      "x": 80.9,
+      "y": 16.4
+     },
+     {
+      "numero": 7,
+      "papel": "MD",
+      "x": 65.7,
+      "y": 81.5
+     },
+     {
+      "numero": 8,
+      "papel": "MC",
+      "x": 65.7,
+      "y": 60.5
+     },
+     {
+      "numero": 9,
+      "papel": "MC",
+      "x": 65.7,
+      "y": 39.5
+     },
+     {
+      "numero": 10,
+      "papel": "ME",
+      "x": 65.7,
+      "y": 18.5
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 54.5,
+      "y": 50.0
+     }
+    ]
+   }
+  },
+  "4-4-1-1": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 14.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 14.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 24.0,
+      "y": 12.0
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 24.0,
+      "y": 37.3
+     },
+     {
+      "numero": 8,
+      "papel": "VOL",
+      "x": 24.0,
+      "y": 62.7
+     },
+     {
+      "numero": 9,
+      "papel": "VOL",
+      "x": 24.0,
+      "y": 88.0
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 34.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 17.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 17.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 27.0,
+      "y": 12.0
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 27.0,
+      "y": 37.3
+     },
+     {
+      "numero": 8,
+      "papel": "VOL",
+      "x": 27.0,
+      "y": 62.7
+     },
+     {
+      "numero": 9,
+      "papel": "VOL",
+      "x": 27.0,
+      "y": 88.0
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 37.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 20.0,
+      "y": 12.0
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 20.0,
+      "y": 37.3
+     },
+     {
+      "numero": 8,
+      "papel": "VOL",
+      "x": 20.0,
+      "y": 62.7
+     },
+     {
+      "numero": 9,
+      "papel": "VOL",
+      "x": 20.0,
+      "y": 88.0
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 30.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 86.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 86.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 76.0,
+      "y": 88.0
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 76.0,
+      "y": 62.7
+     },
+     {
+      "numero": 8,
+      "papel": "VOL",
+      "x": 76.0,
+      "y": 37.3
+     },
+     {
+      "numero": 9,
+      "papel": "VOL",
+      "x": 76.0,
+      "y": 12.0
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 66.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 80.0,
+      "y": 88.0
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 80.0,
+      "y": 62.7
+     },
+     {
+      "numero": 8,
+      "papel": "VOL",
+      "x": 80.0,
+      "y": 37.3
+     },
+     {
+      "numero": 9,
+      "papel": "VOL",
+      "x": 80.0,
+      "y": 12.0
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 70.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 83.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 83.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 73.0,
+      "y": 88.0
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 73.0,
+      "y": 62.7
+     },
+     {
+      "numero": 8,
+      "papel": "VOL",
+      "x": 73.0,
+      "y": 37.3
+     },
+     {
+      "numero": 9,
+      "papel": "VOL",
+      "x": 73.0,
+      "y": 12.0
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 63.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 50.0
+     }
+    ]
+   }
+  },
+  "3-4-3": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 15.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 85.0
+     },
+     {
+      "numero": 5,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 37.3
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 62.7
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 88.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 85.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 15.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 85.0
+     },
+     {
+      "numero": 5,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 37.3
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 62.7
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 88.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 85.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 15.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 85.0
+     },
+     {
+      "numero": 5,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 37.3
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 62.7
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 88.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 85.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 85.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 15.0
+     },
+     {
+      "numero": 5,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 62.7
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 37.3
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 12.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 15.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 85.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 15.0
+     },
+     {
+      "numero": 5,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 62.7
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 37.3
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 12.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 15.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 85.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 15.0
+     },
+     {
+      "numero": 5,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 62.7
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 37.3
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 12.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 15.0
+     }
+    ]
+   }
+  },
+  "4-1-4-1": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 14.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 14.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 24.0,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 34.0,
+      "y": 12.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 34.0,
+      "y": 37.3
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 34.0,
+      "y": 62.7
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 34.0,
+      "y": 88.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 17.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 17.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 27.0,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 37.0,
+      "y": 12.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 37.0,
+      "y": 37.3
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 37.0,
+      "y": 62.7
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 37.0,
+      "y": 88.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 20.0,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 30.0,
+      "y": 12.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 30.0,
+      "y": 37.3
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 30.0,
+      "y": 62.7
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 30.0,
+      "y": 88.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 86.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 86.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 76.0,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 66.0,
+      "y": 88.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 66.0,
+      "y": 62.7
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 66.0,
+      "y": 37.3
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 66.0,
+      "y": 12.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 80.0,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 70.0,
+      "y": 88.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 70.0,
+      "y": 62.7
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 70.0,
+      "y": 37.3
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 70.0,
+      "y": 12.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 83.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 83.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 73.0,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 63.0,
+      "y": 88.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 63.0,
+      "y": 62.7
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 63.0,
+      "y": 37.3
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 63.0,
+      "y": 12.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 50.0
+     }
+    ]
+   }
+  },
+  "5-3-2": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 14.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 31.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 50.0
+     },
+     {
+      "numero": 5,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 69.0
+     },
+     {
+      "numero": 6,
+      "papel": "LD",
+      "x": 14.0,
+      "y": 88.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 15.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 50.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 15.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 85.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 17.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 31.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 50.0
+     },
+     {
+      "numero": 5,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 69.0
+     },
+     {
+      "numero": 6,
+      "papel": "LD",
+      "x": 17.0,
+      "y": 88.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 15.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 50.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 15.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 85.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 31.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 50.0
+     },
+     {
+      "numero": 5,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 69.0
+     },
+     {
+      "numero": 6,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 88.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 15.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 50.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 15.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 85.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 86.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 69.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 50.0
+     },
+     {
+      "numero": 5,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 31.0
+     },
+     {
+      "numero": 6,
+      "papel": "LD",
+      "x": 86.0,
+      "y": 12.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 85.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 50.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 85.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 15.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 69.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 50.0
+     },
+     {
+      "numero": 5,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 31.0
+     },
+     {
+      "numero": 6,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 12.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 85.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 50.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 85.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 15.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 83.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 69.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 50.0
+     },
+     {
+      "numero": 5,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 31.0
+     },
+     {
+      "numero": 6,
+      "papel": "LD",
+      "x": 83.0,
+      "y": 12.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 85.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 50.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 85.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 15.0
+     }
+    ]
+   }
+  },
+  "4-2-2-2": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 14.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 14.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 24.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 24.0,
+      "y": 85.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 34.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 34.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 15.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 85.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 17.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 17.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 27.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 27.0,
+      "y": 85.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 37.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 37.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 15.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 85.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 20.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 20.0,
+      "y": 85.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 30.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 30.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 15.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 85.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 86.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 86.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 76.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 76.0,
+      "y": 15.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 66.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 66.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 85.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 15.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 80.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 80.0,
+      "y": 15.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 70.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 70.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 85.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 15.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 83.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 83.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 73.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 73.0,
+      "y": 15.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 63.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 63.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 85.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 15.0
+     }
+    ]
+   }
+  },
+  "2-3-5": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 15.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 85.0
+     },
+     {
+      "numero": 4,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 15.0
+     },
+     {
+      "numero": 5,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 50.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 12.0
+     },
+     {
+      "numero": 8,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 31.0
+     },
+     {
+      "numero": 9,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 69.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 88.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 15.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 85.0
+     },
+     {
+      "numero": 4,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 15.0
+     },
+     {
+      "numero": 5,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 50.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 12.0
+     },
+     {
+      "numero": 8,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 31.0
+     },
+     {
+      "numero": 9,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 69.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 88.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 15.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 85.0
+     },
+     {
+      "numero": 4,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 15.0
+     },
+     {
+      "numero": 5,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 50.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 12.0
+     },
+     {
+      "numero": 8,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 31.0
+     },
+     {
+      "numero": 9,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 69.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 88.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 85.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 15.0
+     },
+     {
+      "numero": 4,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 85.0
+     },
+     {
+      "numero": 5,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 50.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 88.0
+     },
+     {
+      "numero": 8,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 69.0
+     },
+     {
+      "numero": 9,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 31.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 12.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 85.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 15.0
+     },
+     {
+      "numero": 4,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 85.0
+     },
+     {
+      "numero": 5,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 50.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 88.0
+     },
+     {
+      "numero": 8,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 69.0
+     },
+     {
+      "numero": 9,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 31.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 12.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 85.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 15.0
+     },
+     {
+      "numero": 4,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 85.0
+     },
+     {
+      "numero": 5,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 50.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 88.0
+     },
+     {
+      "numero": 8,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 69.0
+     },
+     {
+      "numero": 9,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 31.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 12.0
+     }
+    ]
+   }
+  },
+  "4-1-2-1-2": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 14.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 14.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 21.5,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 15.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 36.5,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 15.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 85.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 17.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 17.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 24.5,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 15.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 39.5,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 15.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 85.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 17.5,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 15.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 32.5,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 15.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 85.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 86.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 86.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 78.5,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 85.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 63.5,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 85.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 15.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 82.5,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 85.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 67.5,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 85.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 15.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 83.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 83.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 75.5,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 85.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 60.5,
+      "y": 50.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 85.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 15.0
+     }
+    ]
+   }
+  },
+  "3-4-2-1": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 15.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 85.0
+     },
+     {
+      "numero": 5,
+      "papel": "VOL",
+      "x": 24.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 24.0,
+      "y": 37.3
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 24.0,
+      "y": 62.7
+     },
+     {
+      "numero": 8,
+      "papel": "VOL",
+      "x": 24.0,
+      "y": 88.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 34.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 34.0,
+      "y": 85.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 15.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 85.0
+     },
+     {
+      "numero": 5,
+      "papel": "VOL",
+      "x": 27.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 27.0,
+      "y": 37.3
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 27.0,
+      "y": 62.7
+     },
+     {
+      "numero": 8,
+      "papel": "VOL",
+      "x": 27.0,
+      "y": 88.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 37.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 37.0,
+      "y": 85.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 15.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 85.0
+     },
+     {
+      "numero": 5,
+      "papel": "VOL",
+      "x": 20.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 20.0,
+      "y": 37.3
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 20.0,
+      "y": 62.7
+     },
+     {
+      "numero": 8,
+      "papel": "VOL",
+      "x": 20.0,
+      "y": 88.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 30.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 30.0,
+      "y": 85.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 85.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 15.0
+     },
+     {
+      "numero": 5,
+      "papel": "VOL",
+      "x": 76.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 76.0,
+      "y": 62.7
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 76.0,
+      "y": 37.3
+     },
+     {
+      "numero": 8,
+      "papel": "VOL",
+      "x": 76.0,
+      "y": 12.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 66.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 66.0,
+      "y": 15.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 85.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 15.0
+     },
+     {
+      "numero": 5,
+      "papel": "VOL",
+      "x": 80.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 80.0,
+      "y": 62.7
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 80.0,
+      "y": 37.3
+     },
+     {
+      "numero": 8,
+      "papel": "VOL",
+      "x": 80.0,
+      "y": 12.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 70.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 70.0,
+      "y": 15.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 85.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 50.0
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 15.0
+     },
+     {
+      "numero": 5,
+      "papel": "VOL",
+      "x": 73.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "VOL",
+      "x": 73.0,
+      "y": 62.7
+     },
+     {
+      "numero": 7,
+      "papel": "VOL",
+      "x": 73.0,
+      "y": 37.3
+     },
+     {
+      "numero": 8,
+      "papel": "VOL",
+      "x": 73.0,
+      "y": 12.0
+     },
+     {
+      "numero": 9,
+      "papel": "MEI",
+      "x": 63.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "MEI",
+      "x": 63.0,
+      "y": 15.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 50.0
+     }
+    ]
+   }
+  },
+  "1-9": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 50.0
+     },
+     {
+      "numero": 3,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 12.0
+     },
+     {
+      "numero": 4,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 21.5
+     },
+     {
+      "numero": 5,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 31.0
+     },
+     {
+      "numero": 6,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 40.5
+     },
+     {
+      "numero": 7,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 59.5
+     },
+     {
+      "numero": 9,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 69.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 78.5
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 88.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 50.0
+     },
+     {
+      "numero": 3,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 12.0
+     },
+     {
+      "numero": 4,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 21.5
+     },
+     {
+      "numero": 5,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 31.0
+     },
+     {
+      "numero": 6,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 40.5
+     },
+     {
+      "numero": 7,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 59.5
+     },
+     {
+      "numero": 9,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 69.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 78.5
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 88.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 50.0
+     },
+     {
+      "numero": 3,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 12.0
+     },
+     {
+      "numero": 4,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 21.5
+     },
+     {
+      "numero": 5,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 31.0
+     },
+     {
+      "numero": 6,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 40.5
+     },
+     {
+      "numero": 7,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 59.5
+     },
+     {
+      "numero": 9,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 69.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 78.5
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 88.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 50.0
+     },
+     {
+      "numero": 3,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 88.0
+     },
+     {
+      "numero": 4,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 78.5
+     },
+     {
+      "numero": 5,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 69.0
+     },
+     {
+      "numero": 6,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 59.5
+     },
+     {
+      "numero": 7,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 40.5
+     },
+     {
+      "numero": 9,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 31.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 21.5
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 12.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 50.0
+     },
+     {
+      "numero": 3,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 88.0
+     },
+     {
+      "numero": 4,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 78.5
+     },
+     {
+      "numero": 5,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 69.0
+     },
+     {
+      "numero": 6,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 59.5
+     },
+     {
+      "numero": 7,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 40.5
+     },
+     {
+      "numero": 9,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 31.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 21.5
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 12.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 50.0
+     },
+     {
+      "numero": 3,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 88.0
+     },
+     {
+      "numero": 4,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 78.5
+     },
+     {
+      "numero": 5,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 69.0
+     },
+     {
+      "numero": 6,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 59.5
+     },
+     {
+      "numero": 7,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 40.5
+     },
+     {
+      "numero": 9,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 31.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 21.5
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 12.0
+     }
+    ]
+   }
+  },
+  "9-1": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 14.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 21.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 31.0
+     },
+     {
+      "numero": 5,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 40.5
+     },
+     {
+      "numero": 6,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 59.5
+     },
+     {
+      "numero": 8,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 69.0
+     },
+     {
+      "numero": 9,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 78.5
+     },
+     {
+      "numero": 10,
+      "papel": "LD",
+      "x": 14.0,
+      "y": 88.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 17.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 21.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 31.0
+     },
+     {
+      "numero": 5,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 40.5
+     },
+     {
+      "numero": 6,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 59.5
+     },
+     {
+      "numero": 8,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 69.0
+     },
+     {
+      "numero": 9,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 78.5
+     },
+     {
+      "numero": 10,
+      "papel": "LD",
+      "x": 17.0,
+      "y": 88.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 21.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 31.0
+     },
+     {
+      "numero": 5,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 40.5
+     },
+     {
+      "numero": 6,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 59.5
+     },
+     {
+      "numero": 8,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 69.0
+     },
+     {
+      "numero": 9,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 78.5
+     },
+     {
+      "numero": 10,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 88.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 86.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 78.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 69.0
+     },
+     {
+      "numero": 5,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 59.5
+     },
+     {
+      "numero": 6,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 40.5
+     },
+     {
+      "numero": 8,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 31.0
+     },
+     {
+      "numero": 9,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 21.5
+     },
+     {
+      "numero": 10,
+      "papel": "LD",
+      "x": 86.0,
+      "y": 12.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 50.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 78.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 69.0
+     },
+     {
+      "numero": 5,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 59.5
+     },
+     {
+      "numero": 6,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 40.5
+     },
+     {
+      "numero": 8,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 31.0
+     },
+     {
+      "numero": 9,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 21.5
+     },
+     {
+      "numero": 10,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 12.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 83.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 78.5
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 69.0
+     },
+     {
+      "numero": 5,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 59.5
+     },
+     {
+      "numero": 6,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 50.0
+     },
+     {
+      "numero": 7,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 40.5
+     },
+     {
+      "numero": 8,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 31.0
+     },
+     {
+      "numero": 9,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 21.5
+     },
+     {
+      "numero": 10,
+      "papel": "LD",
+      "x": 83.0,
+      "y": 12.0
+     },
+     {
+      "numero": 11,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 50.0
+     }
+    ]
+   }
+  },
+  "4–3–3": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 14.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 14.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 85.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 17.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 17.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 85.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 85.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 86.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 86.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 15.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 15.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 83.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 83.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 15.0
+     }
+    ]
+   }
+  },
+  "+4-3-3": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 14.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 14.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 85.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 17.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 17.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 85.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 85.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 86.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 86.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 15.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 15.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 83.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 83.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 15.0
+     }
+    ]
+   }
+  },
+  "04-3-3": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 14.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 14.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 85.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 17.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 17.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 85.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 85.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 86.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 86.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 15.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 15.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 83.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 83.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 15.0
+     }
+    ]
+   }
+  },
+  " 4 - 3 - 3 ": {
+   "casa": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 14.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 14.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 14.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 29.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 44.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 44.0,
+      "y": 85.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 17.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 17.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 17.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 32.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 47.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 47.0,
+      "y": 85.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 6.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 10.0,
+      "y": 12.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 37.3
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 10.0,
+      "y": 62.7
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 10.0,
+      "y": 88.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 15.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 25.0,
+      "y": 85.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 15.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 40.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 40.0,
+      "y": 85.0
+     }
+    ]
+   },
+   "visitante": {
+    "padrao": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 86.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 86.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 86.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 71.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 56.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 56.0,
+      "y": 15.0
+     }
+    ],
+    "ofensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 90.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 90.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 90.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 75.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 60.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 60.0,
+      "y": 15.0
+     }
+    ],
+    "defensivo": [
+     {
+      "numero": 1,
+      "papel": "GOL",
+      "x": 94.0,
+      "y": 50.0
+     },
+     {
+      "numero": 2,
+      "papel": "LE",
+      "x": 83.0,
+      "y": 88.0
+     },
+     {
+      "numero": 3,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 62.7
+     },
+     {
+      "numero": 4,
+      "papel": "ZAG",
+      "x": 83.0,
+      "y": 37.3
+     },
+     {
+      "numero": 5,
+      "papel": "LD",
+      "x": 83.0,
+      "y": 12.0
+     },
+     {
+      "numero": 6,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 85.0
+     },
+     {
+      "numero": 7,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 50.0
+     },
+     {
+      "numero": 8,
+      "papel": "MEI",
+      "x": 68.0,
+      "y": 15.0
+     },
+     {
+      "numero": 9,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 85.0
+     },
+     {
+      "numero": 10,
+      "papel": "ATA",
+      "x": 53.0,
+      "y": 50.0
+     },
+     {
+      "numero": 11,
+      "papel": "PONTA",
+      "x": 53.0,
+      "y": 15.0
+     }
+    ]
+   }
+  }
+ },
+ "invalidas": {
+  "": "Formação obrigatória.",
+  "   ": "Formação obrigatória.",
+  "10": "Formação deve ter ao menos dois setores, ex.: 4-4-2.",
+  "4-4-3": "A formação 4-4-3 soma 11 jogadores de linha; o esperado é 10 (o goleiro não entra).",
+  "4-x-3": "Formação deve conter apenas números separados por '-', ex.: 4-3-3.",
+  "4-0-6": "Cada setor da formação deve ter ao menos um jogador.",
+  "1-1-1-1-1-5": "Formação com setores demais; use no máximo cinco, ex.: 4-2-3-1.",
+  "4--3-3-": null,
+  "a-b": "Formação deve conter apenas números separados por '-', ex.: 4-3-3."
+ }
+}

@@ -1,0 +1,102 @@
+// Contas: login, cadastro por convite e leitura do usuário da sessão.
+import { randomBytes } from "node:crypto";
+import { and, eq, isNull } from "drizzle-orm";
+import { db, type Transacao } from "./db";
+import { convite, esquema, usuario } from "./db/schema";
+import { ErroValidacao } from "./regras";
+import { gerarHashSenha, lerSessao, senhaConfere } from "./sessao";
+
+export type Plano = (typeof usuario.$inferSelect)["plano"];
+export type Usuario = { id: number; email: string; plano: Plano };
+
+export class EmailEmUso extends Error {}
+export class ConviteInvalido extends ErroValidacao {}
+
+const SENHA_MIN = 8;
+const SENHA_MAX = 200;
+const COLUNAS = { id: true, email: true, plano: true } as const;
+
+export const normalizarEmail = (email: string) => email.trim().toLowerCase();
+
+export async function usuarioDaSessao(token: string | undefined): Promise<Usuario | null> {
+  const id = lerSessao(token);
+  if (id === null) return null;
+  // Conta apagada depois do login invalida a sessão.
+  return (await db.query.usuario.findFirst({ where: eq(usuario.id, id), columns: COLUNAS })) ?? null;
+}
+
+export async function autenticar(email: string, senha: string): Promise<Usuario | null> {
+  const linha = await db.query.usuario.findFirst({ where: eq(usuario.email, normalizarEmail(email)) });
+  if (!(await senhaConfere(senha, linha?.senha_hash ?? null)) || !linha) return null;
+  return { id: linha.id, email: linha.email, plano: linha.plano };
+}
+
+function validarCredenciais(email: string, senha: string): string {
+  const normalizado = normalizarEmail(email);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizado) || normalizado.length > 254) {
+    throw new ErroValidacao("Email inválido.");
+  }
+  if (senha.length < SENHA_MIN || senha.length > SENHA_MAX) {
+    throw new ErroValidacao(`A senha deve ter entre ${SENHA_MIN} e ${SENHA_MAX} caracteres.`);
+  }
+  return normalizado;
+}
+
+async function inserirUsuario(tx: Transacao, email: string, senha: string, plano: Plano) {
+  const [criado] = await tx
+    .insert(usuario)
+    .values({ email, senha_hash: await gerarHashSenha(senha), plano })
+    .onConflictDoNothing({ target: usuario.email })
+    .returning({ id: usuario.id, email: usuario.email, plano: usuario.plano });
+  if (!criado) throw new EmailEmUso("Já existe uma conta com este email.");
+  return criado;
+}
+
+/** Cria a conta free consumindo o convite. Convite usado ou inexistente é recusado. */
+export async function cadastrar(codigo: string, email: string, senha: string): Promise<Usuario> {
+  const normalizado = validarCredenciais(email, senha);
+  return db.transaction(async (tx) => {
+    // O UPDATE condicional reserva o convite; duas contas não nascem do mesmo código.
+    const [reservado] = await tx
+      .update(convite)
+      .set({ usado_em: new Date() })
+      .where(and(eq(convite.codigo, codigo.trim().toUpperCase()), isNull(convite.usado_em)))
+      .returning({ codigo: convite.codigo });
+    if (!reservado) throw new ConviteInvalido("Convite inválido ou já usado.");
+    const criado = await inserirUsuario(tx, normalizado, senha, "free");
+    await tx.update(convite).set({ usuario_id: criado.id }).where(eq(convite.codigo, reservado.codigo));
+    return criado;
+  });
+}
+
+// Sem 0/O e 1/I: o código é digitado a partir de uma mensagem.
+const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+export async function criarConvite(): Promise<string> {
+  const codigo = Array.from(randomBytes(10), (b) => ALFABETO[b % ALFABETO.length]).join("");
+  await db.insert(convite).values({ codigo });
+  return codigo;
+}
+
+// Dono provisório criado pela migration para os esquemas anteriores às contas; não faz login.
+const EMAIL_LEGADO = "legado@exquematatico.local";
+
+/**
+ * Cria uma conta pela linha de comando (a premium não passa por convite). Se existir o dono
+ * provisório da migration, os esquemas dele passam para a conta nova.
+ */
+export async function criarUsuario(email: string, senha: string, plano: Plano) {
+  const normalizado = validarCredenciais(email, senha);
+  return db.transaction(async (tx) => {
+    const criado = await inserirUsuario(tx, normalizado, senha, plano);
+    const legado = await tx.query.usuario.findFirst({ where: eq(usuario.email, EMAIL_LEGADO) });
+    let adotados = 0;
+    if (legado) {
+      adotados = (
+        await tx.update(esquema).set({ usuario_id: criado.id }).where(eq(esquema.usuario_id, legado.id)).returning({ id: esquema.id })
+      ).length;
+      await tx.delete(usuario).where(eq(usuario.id, legado.id));
+    }
+    return { usuario: criado, adotados };
+  });
+}

@@ -1,0 +1,225 @@
+// Regras de negócio sem banco: validação do payload e geração das variações. Usadas pelo
+// servidor (esquemas.ts) e pelo modo local da conta free, que roda tudo no navegador.
+import type { anotacao, desenho, jogador, variacao, zona } from "./db/schema";
+import { TIMES } from "./dominio";
+import * as formacaoMod from "./formacao";
+import { ErroValidacao, type EsquemaIn, type JogadorIn, type VariacaoIn } from "./validacao";
+
+export { ErroValidacao };
+
+export class NaoEncontrado extends Error {}
+
+type Chave = (typeof variacao.$inferSelect)["chave"];
+type Time = (typeof TIMES)[number];
+
+export { TIMES };
+export const CHAVES_FIXAS = ["padrao", "ofensivo", "defensivo"] as const;
+const NOMES_FIXOS: Record<string, string> = {
+  padrao: "Padrão",
+  ofensivo: "Ofensivo",
+  defensivo: "Defensivo",
+};
+const MAX_EM_CAMPO = 11;
+const BOLA_PADRAO = { x: 50, y: 50 };
+const MAX_TEXTO_ANOTACAO = 40;
+const ZONA_MIN_LARGURA = 2.0;
+const ZONA_MIN_ALTURA = 2.5;
+
+export type JogadorNovo = Omit<typeof jogador.$inferInsert, "id" | "variacao_id">;
+type DesenhoNovo = Omit<typeof desenho.$inferInsert, "id" | "variacao_id" | "ordem">;
+type ZonaNova = Omit<typeof zona.$inferInsert, "id" | "variacao_id" | "ordem">;
+type AnotacaoNova = Omit<typeof anotacao.$inferInsert, "id" | "variacao_id" | "ordem">;
+
+export type VariacaoNova = {
+  chave: Chave;
+  nome: string;
+  jogadores: JogadorNovo[];
+  bola_x: number;
+  bola_y: number;
+  desenhos: DesenhoNovo[];
+  zonas: ZonaNova[];
+  anotacoes: AnotacaoNova[];
+};
+
+// Mesmo formato do isoformat(timespec="seconds") do MVP: 2026-09-05T20:00:00+00:00.
+export const isoUtc = (data: Date) => data.toISOString().slice(0, 19) + "+00:00";
+
+function textoObrigatorio(valor: string | null | undefined, campo: string): string {
+  if (typeof valor !== "string" || !valor.trim()) {
+    throw new ErroValidacao(`O campo '${campo}' é obrigatório.`);
+  }
+  return valor.trim();
+}
+
+function validarJogadores(jogadores: JogadorIn[], time: Time): JogadorNovo[] {
+  const normalizados = jogadores.map((j) => {
+    let x: number | null = null;
+    let y: number | null = null;
+    if (j.em_campo) {
+      for (const eixo of ["x", "y"] as const) {
+        if (j[eixo] === null) {
+          throw new ErroValidacao(
+            `A coordenada '${eixo}' do jogador ${j.numero} deve estar entre 0 e 100.`,
+          );
+        }
+      }
+      x = j.x;
+      y = j.y;
+    }
+    return {
+      time,
+      numero: j.numero,
+      papel: textoObrigatorio(j.papel, "papel"),
+      em_campo: j.em_campo,
+      x,
+      y,
+    };
+  });
+
+  const numeros = normalizados.map((j) => j.numero);
+  if (new Set(numeros).size !== numeros.length) {
+    throw new ErroValidacao(`Os números do time '${time}' não podem se repetir.`);
+  }
+  const emCampo = normalizados.filter((j) => j.em_campo).length;
+  if (emCampo > MAX_EM_CAMPO) {
+    throw new ErroValidacao(
+      `O time '${time}' tem ${emCampo} jogadores em campo; o máximo é ${MAX_EM_CAMPO}.`,
+    );
+  }
+  return normalizados.sort((a, b) => a.numero - b.numero);
+}
+
+function validarZonas(zonas: VariacaoIn["zonas"]): ZonaNova[] {
+  for (const z of zonas) {
+    if (z.largura < ZONA_MIN_LARGURA) {
+      throw new ErroValidacao("A largura da zona deve ser ao menos 2.0.");
+    }
+    if (z.altura < ZONA_MIN_ALTURA) {
+      throw new ErroValidacao("A altura da zona deve ser ao menos 2.5.");
+    }
+    if (z.x + z.largura > 100 || z.y + z.altura > 100) {
+      throw new ErroValidacao("A zona ultrapassa o limite do campo.");
+    }
+  }
+  return zonas;
+}
+
+function validarAnotacoes(anotacoes: VariacaoIn["anotacoes"]): AnotacaoNova[] {
+  return anotacoes.map((a) => {
+    const texto = textoObrigatorio(a.texto, "texto");
+    if (texto.length > MAX_TEXTO_ANOTACAO) {
+      throw new ErroValidacao(
+        `A anotação deve ter no máximo ${MAX_TEXTO_ANOTACAO} caracteres.`,
+      );
+    }
+    return { texto, x: a.x, y: a.y };
+  });
+}
+
+export function validarVariacao(payload: VariacaoIn): VariacaoNova {
+  const nome = textoObrigatorio(payload.nome || NOMES_FIXOS[payload.chave], "nome");
+  const jogadores = TIMES.flatMap((time) => validarJogadores(payload[time], time));
+  const bola = payload.bola ?? BOLA_PADRAO;
+  return {
+    chave: payload.chave,
+    nome,
+    jogadores,
+    bola_x: bola.x,
+    bola_y: bola.y,
+    desenhos: payload.desenhos,
+    zonas: validarZonas(payload.zonas),
+    anotacoes: validarAnotacoes(payload.anotacoes),
+  };
+}
+
+export function validarEsquema(payload: EsquemaIn) {
+  const nome = textoObrigatorio(payload.nome, "nome");
+  const formacao = textoObrigatorio(payload.formacao, "formacao");
+  try {
+    formacaoMod.analisar(formacao);
+  } catch (e) {
+    if (e instanceof formacaoMod.FormacaoInvalida) throw new ErroValidacao(e.message);
+    throw e;
+  }
+  return { nome, formacao, tipo: payload.tipo, anotacoes: payload.anotacoes };
+}
+
+/** Exige as três fixas, únicas, mais quantas custom de nomes distintos. */
+export function validarListaDeVariacoes(variacoes: VariacaoIn[]): VariacaoNova[] {
+  if (!variacoes.length) {
+    throw new ErroValidacao("O esquema deve ter ao menos uma variação.");
+  }
+  const validadas = variacoes.map(validarVariacao);
+  for (const fixa of CHAVES_FIXAS) {
+    const quantas = validadas.filter((v) => v.chave === fixa).length;
+    if (quantas === 0) {
+      throw new ErroValidacao(
+        `Falta a variação '${NOMES_FIXOS[fixa]}'. As três fixas são obrigatórias.`,
+      );
+    }
+    if (quantas > 1) {
+      throw new ErroValidacao(
+        `A variação '${NOMES_FIXOS[fixa]}' aparece ${quantas} vezes; deve ser única.`,
+      );
+    }
+  }
+  const nomesCustom = validadas.filter((v) => v.chave === "custom").map((v) => v.nome);
+  if (new Set(nomesCustom).size !== nomesCustom.length) {
+    throw new ErroValidacao("Duas variações personalizadas não podem ter o mesmo nome.");
+  }
+  return validadas;
+}
+
+/**
+ * As três variações fixas, geradas a partir da formação do esquema.
+ *
+ * O PADRÃO vem da formação; OFENSIVO e DEFENSIVO deslocam o time no eixo x. Todas ficam
+ * editáveis depois.
+ */
+export function variacoesIniciais(textoFormacao: string): VariacaoNova[] {
+  const bases = {
+    casa: formacaoMod.gerarTime(textoFormacao),
+    visitante: formacaoMod.gerarTime(textoFormacao, true),
+  };
+  return CHAVES_FIXAS.map((chave) => ({
+    chave,
+    nome: NOMES_FIXOS[chave],
+    jogadores: TIMES.flatMap((time) =>
+      formacaoMod
+        .aplicarDeslocamento(bases[time], chave, time === "visitante")
+        .map((j) => ({ ...j, time, em_campo: true })),
+    ),
+    bola_x: BOLA_PADRAO.x,
+    bola_y: BOLA_PADRAO.y,
+    desenhos: [],
+    zonas: [],
+    anotacoes: [],
+  }));
+}
+
+/** As variações da formação nova; as personalizadas mantêm o nome e recebem o Padrão. */
+export function variacoesDaFormacao(textoFormacao: string, nomesCustom: string[]): VariacaoNova[] {
+  const variacoes = variacoesIniciais(textoFormacao);
+  const padrao = variacoes.find((v) => v.chave === "padrao")!;
+  return [
+    ...variacoes,
+    ...nomesCustom.map((nome) => ({
+      ...padrao,
+      chave: "custom" as const,
+      nome,
+      jogadores: padrao.jogadores.map((j) => ({ ...j })),
+    })),
+  ];
+}
+
+export function exigirPersonalizada(dados: VariacaoNova) {
+  if (dados.chave !== "custom") {
+    throw new ErroValidacao("Só é possível adicionar variação personalizada; as fixas já existem.");
+  }
+}
+
+export function exigirExcluivel(chave: Chave) {
+  if (chave !== "custom") {
+    throw new ErroValidacao("As variações Padrão, Ofensivo e Defensivo não podem ser excluídas.");
+  }
+}

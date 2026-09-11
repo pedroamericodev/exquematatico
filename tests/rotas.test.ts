@@ -1,0 +1,462 @@
+// Porta das checagens HTTP do test_rotas.py do MVP, contra a API nova rodando de verdade.
+//
+// Sobe o server.js do build standalone (o mesmo da imagem Docker; exige `next build` antes)
+// numa porta própria, apontado para um banco
+// separado. As contas de teste são criadas direto no banco; cada teste começa sem esquemas.
+//
+// Fora da porta: CORS para a origem null do file:// (o front agora é da mesma origem) e o
+// documento OpenAPI (Swagger fora do escopo).
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
+import { after, before, beforeEach, describe, test } from "node:test";
+import postgres from "postgres";
+import type { Esquema } from "../lib/esquemas";
+import { gerarHashSenha } from "../lib/sessao";
+
+if (existsSync(".env")) process.loadEnvFile(".env");
+
+const PORTA = 3100;
+const BASE = `http://localhost:${PORTA}`;
+
+function urlDoBancoDeTeste(): URL {
+  const url = new URL(process.env.DATABASE_URL_TESTE ?? process.env.DATABASE_URL ?? "");
+  if (!process.env.DATABASE_URL_TESTE) url.pathname += "_teste";
+  // Os testes apagam tudo entre um caso e outro: nunca rodar contra outro banco.
+  if (!url.pathname.endsWith("_teste")) throw new Error(`Banco de teste precisa terminar em _teste: ${url.pathname}`);
+  return url;
+}
+
+const urlTeste = urlDoBancoDeTeste();
+const SENHA = randomBytes(12).toString("hex");
+const CONTAS = { premium: "premium@teste.local", outra: "outra@teste.local", free: "free@teste.local" };
+const cookies: Record<keyof typeof CONTAS, string> = { premium: "", outra: "", free: "" };
+let servidor: ChildProcess;
+let sql: postgres.Sql;
+let cookie = "";
+
+// Corpo de erro ou de esquema; a listagem pede Esquema[] explicitamente.
+type Corpo = Esquema & { erro: string };
+type Resposta<T> = { status: number; corpo: T; texto: string; headers: Headers };
+
+/** `sessao`: cookie da conta que faz a requisição; null envia sem sessão. */
+async function req<T = Corpo>(
+  metodo: string,
+  caminho: string,
+  corpo?: unknown,
+  sessao: string | null = cookie,
+): Promise<Resposta<T>> {
+  const headers: Record<string, string> = {};
+  if (sessao) headers.cookie = sessao;
+  if (corpo !== undefined) headers["content-type"] = "application/json";
+  const r = await fetch(BASE + caminho, {
+    method: metodo,
+    headers,
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+    redirect: "manual",
+  });
+  const texto = await r.text();
+  let json = null;
+  try {
+    json = JSON.parse(texto);
+  } catch {}
+  return { status: r.status, corpo: json as T, texto, headers: r.headers };
+}
+
+const esquemaValido = (extra: Record<string, unknown> = {}) => ({
+  nome: "Teste",
+  formacao: "4-3-3",
+  tipo: "ofensivo",
+  ...extra,
+});
+
+async function criar(extra: Record<string, unknown> = {}): Promise<Esquema> {
+  const r = await req("POST", "/api/esquemas", esquemaValido(extra));
+  assert.equal(r.status, 201, r.texto);
+  return r.corpo;
+}
+
+async function login(email: string, senha: string) {
+  return fetch(`${BASE}/api/auth/login`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email, senha }),
+  });
+}
+
+const cookieDe = (r: Response) => r.headers.getSetCookie()[0].split(";")[0];
+
+async function cadastrar(dados: Record<string, string>) {
+  return fetch(`${BASE}/api/auth/cadastro`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(dados),
+  });
+}
+
+async function esperarServidor() {
+  for (let i = 0; i < 120; i++) {
+    if (servidor.exitCode !== null) throw new Error(`server.js encerrou com código ${servidor.exitCode}`);
+    try {
+      if ((await fetch(`${BASE}/api/esquemas`)).status === 401) return;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error("server.js não respondeu em 60s");
+}
+
+before(async () => {
+  if (!existsSync(".next/standalone/server.js")) throw new Error("Rode `npm run build` antes dos testes de rota.");
+
+  const nomeBanco = urlTeste.pathname.slice(1);
+  const principal = postgres(process.env.DATABASE_URL!, { max: 1, onnotice: () => {} });
+  const [{ existe }] = await principal`SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = ${nomeBanco}) AS existe`;
+  if (!existe) await principal.unsafe(`CREATE DATABASE "${nomeBanco}"`);
+  await principal.end();
+
+  // cwd na raiz do projeto: as migrations são lidas de ./drizzle no boot.
+  servidor = spawn(process.execPath, [".next/standalone/server.js"], {
+    env: {
+      ...process.env,
+      PORT: String(PORTA),
+      HOSTNAME: "localhost",
+      DATABASE_URL: urlTeste.toString(),
+      SESSION_SECRET: randomBytes(32).toString("hex"),
+    },
+    stdio: ["ignore", "ignore", "inherit"],
+  });
+  await esperarServidor();
+
+  sql = postgres(urlTeste.toString(), { max: 1, onnotice: () => {} });
+  await sql`TRUNCATE usuario, convite RESTART IDENTITY CASCADE`;
+  const hash = await gerarHashSenha(SENHA);
+  await sql`INSERT INTO usuario (email, senha_hash, plano) VALUES
+    (${CONTAS.premium}, ${hash}, 'premium'), (${CONTAS.outra}, ${hash}, 'premium'), (${CONTAS.free}, ${hash}, 'free')`;
+  for (const conta of Object.keys(CONTAS) as (keyof typeof CONTAS)[]) {
+    const r = await login(CONTAS[conta], SENHA);
+    assert.equal(r.status, 204);
+    cookies[conta] = cookieDe(r);
+  }
+  cookie = cookies.premium;
+});
+
+after(async () => {
+  servidor?.kill();
+  await sql?.end();
+});
+
+beforeEach(async () => {
+  await sql`TRUNCATE esquema RESTART IDENTITY CASCADE`;
+});
+
+describe("listagem", () => {
+  test("lista vazia", async () => {
+    const r = await req<Esquema[]>("GET", "/api/esquemas");
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.corpo, []);
+  });
+
+  test("lista com variações aninhadas", async () => {
+    await criar();
+    const { corpo } = await req<Esquema[]>("GET", "/api/esquemas");
+    assert.equal(corpo.length, 1);
+    assert.equal(corpo[0].variacoes.length, 3);
+    assert.equal(corpo[0].variacoes[0].casa.length, 11);
+  });
+
+  test("filtra por tipo", async () => {
+    await criar({ nome: "A", tipo: "ofensivo" });
+    await criar({ nome: "B", tipo: "defensivo" });
+    const { corpo } = await req<Esquema[]>("GET", "/api/esquemas?tipo=defensivo");
+    assert.deepEqual(corpo.map((e) => e.nome), ["B"]);
+  });
+
+  test("tipo inválido devolve 400 em JSON", async () => {
+    const r = await req("GET", "/api/esquemas?tipo=inventado");
+    assert.equal(r.status, 400);
+    assert.ok("erro" in r.corpo);
+  });
+});
+
+describe("criação", () => {
+  test("cria com 201 e as três fixas", async () => {
+    const corpo = await criar();
+    assert.deepEqual(
+      corpo.variacoes.map((v) => v.chave),
+      ["padrao", "ofensivo", "defensivo"],
+    );
+  });
+
+  test("serializa bola e camadas táticas", async () => {
+    const variacao = (await criar()).variacoes[0];
+    assert.deepEqual(variacao.bola, { x: 50, y: 50 });
+    for (const camada of ["desenhos", "zonas", "anotacoes"] as const) {
+      assert.deepEqual(variacao[camada], [], camada);
+    }
+  });
+
+  test("formação inválida devolve 400", async () => {
+    const r = await req("POST", "/api/esquemas", esquemaValido({ formacao: "4-4-4" }));
+    assert.equal(r.status, 400);
+    assert.match(r.corpo.erro, /10/);
+  });
+
+  test("campo ausente devolve 400 da validação de forma", async () => {
+    const r = await req("POST", "/api/esquemas", { nome: "Sem formação" });
+    assert.equal(r.status, 400);
+    assert.ok("erro" in r.corpo);
+  });
+
+  test("tipo errado no campo devolve 400", async () => {
+    const r = await req("POST", "/api/esquemas", esquemaValido({ nome: 42 }));
+    assert.equal(r.status, 400);
+  });
+});
+
+describe("leitura e escrita", () => {
+  test("obtém por id", async () => {
+    const criado = await criar();
+    const r = await req("GET", `/api/esquemas/${criado.id}`);
+    assert.equal(r.status, 200);
+    assert.equal(r.corpo.id, criado.id);
+  });
+
+  test("obter inexistente devolve 404 em JSON", async () => {
+    const r = await req("GET", "/api/esquemas/9999");
+    assert.equal(r.status, 404);
+    assert.ok("erro" in r.corpo);
+  });
+
+  test("atualiza e preserva criado_em", async () => {
+    const criado = await criar();
+    const r = await req("PUT", `/api/esquemas/${criado.id}`, esquemaValido({ nome: "Outro" }));
+    assert.equal(r.status, 200);
+    assert.equal(r.corpo.nome, "Outro");
+    assert.equal(r.corpo.criado_em, criado.criado_em);
+  });
+
+  test("atualizar inexistente devolve 404", async () => {
+    const r = await req("PUT", "/api/esquemas/9999", esquemaValido());
+    assert.equal(r.status, 404);
+  });
+
+  test("exclui com 204 sem corpo", async () => {
+    const criado = await criar();
+    const r = await req("DELETE", `/api/esquemas/${criado.id}`);
+    assert.equal(r.status, 204);
+    assert.equal(r.texto, "");
+    assert.equal((await req("GET", `/api/esquemas/${criado.id}`)).status, 404);
+  });
+
+  test("excluir inexistente devolve 404", async () => {
+    assert.equal((await req("DELETE", "/api/esquemas/9999")).status, 404);
+  });
+
+  test("duplica com 201", async () => {
+    const criado = await criar({ nome: "Original" });
+    const r = await req("POST", `/api/esquemas/${criado.id}/duplicar`);
+    assert.equal(r.status, 201);
+    assert.equal(r.corpo.nome, "Cópia de Original");
+  });
+
+  test("duplicar inexistente devolve 404", async () => {
+    assert.equal((await req("POST", "/api/esquemas/9999/duplicar")).status, 404);
+  });
+});
+
+describe("rotas de variação", () => {
+  let esquema: Esquema;
+  let variacaoId: number;
+
+  beforeEach(async () => {
+    esquema = await criar();
+    variacaoId = esquema.variacoes[0].id;
+  });
+
+  test("cria variação com 201", async () => {
+    const r = await req("POST", `/api/esquemas/${esquema.id}/variacoes`, { nome: "Escanteio" });
+    assert.equal(r.status, 201);
+    assert.equal(r.corpo.variacoes.at(-1)!.nome, "Escanteio");
+  });
+
+  test("recusa criar com chave fixa", async () => {
+    const r = await req("POST", `/api/esquemas/${esquema.id}/variacoes`, { chave: "padrao", nome: "X" });
+    assert.equal(r.status, 400);
+  });
+
+  test("atualiza variação com marcações", async () => {
+    const r = await req("PUT", `/api/esquemas/${esquema.id}/variacoes/${variacaoId}`, {
+      nome: "Padrão",
+      bola: { x: 20, y: 75 },
+      desenhos: [{ tipo: "mov", x1: 10, y1: 10, x2: 40, y2: 30 }],
+      zonas: [{ time: "casa", x: 5, y: 5, largura: 25, altura: 30 }],
+      anotacoes: [{ texto: "Troca de lado", x: 50, y: 20 }],
+    });
+    assert.equal(r.status, 200);
+    const salva = r.corpo.variacoes.find((v) => v.id === variacaoId)!;
+    assert.deepEqual(salva.bola, { x: 20, y: 75 });
+    assert.equal(salva.desenhos.length, 1);
+    assert.equal(salva.zonas[0].time, "casa");
+    assert.equal(salva.anotacoes[0].texto, "Troca de lado");
+  });
+
+  test("desenho de tipo inválido devolve 400", async () => {
+    const r = await req("PUT", `/api/esquemas/${esquema.id}/variacoes/${variacaoId}`, {
+      nome: "X",
+      desenhos: [{ tipo: "curva", x1: 1, y1: 1, x2: 2, y2: 2 }],
+    });
+    assert.equal(r.status, 400);
+    assert.ok("erro" in r.corpo);
+  });
+
+  test("variação de outro esquema devolve 404", async () => {
+    const outro = await criar({ nome: "Outro" });
+    const r = await req("PUT", `/api/esquemas/${esquema.id}/variacoes/${outro.variacoes[0].id}`, { nome: "X" });
+    assert.equal(r.status, 404);
+  });
+
+  test("exclui personalizada com 204", async () => {
+    const nova = (await req("POST", `/api/esquemas/${esquema.id}/variacoes`, { nome: "Escanteio" })).corpo
+      .variacoes.at(-1)!;
+    const r = await req("DELETE", `/api/esquemas/${esquema.id}/variacoes/${nova.id}`);
+    assert.equal(r.status, 204);
+  });
+
+  test("recusa excluir fixa com 400", async () => {
+    const r = await req("DELETE", `/api/esquemas/${esquema.id}/variacoes/${variacaoId}`);
+    assert.equal(r.status, 400);
+    assert.ok("erro" in r.corpo);
+  });
+});
+
+describe("erros de protocolo", () => {
+  test("rota inexistente devolve JSON", async () => {
+    const r = await req("GET", "/api/nao-existe");
+    assert.equal(r.status, 404);
+    assert.equal(r.corpo.erro, "Rota não encontrada.");
+  });
+
+  test("método não permitido devolve JSON", async () => {
+    const r = await req("PATCH", "/api/esquemas");
+    assert.equal(r.status, 405);
+    assert.equal(r.corpo.erro, "Método não permitido nesta rota.");
+  });
+});
+
+describe("sessão", () => {
+  test("sem cookie devolve 401 em JSON", async () => {
+    const r = await req("GET", "/api/esquemas", undefined, null);
+    assert.equal(r.status, 401);
+    assert.ok("erro" in r.corpo);
+  });
+
+  test("cookie com id de outra conta devolve 401", async () => {
+    // A assinatura cobre o id: trocar o dono do token o invalida.
+    const [nome, valor] = cookie.split("=");
+    const [uid, exp, assinatura] = valor.split(".");
+    const forjado = `${nome}=${Number(uid) + 1}.${exp}.${assinatura}`;
+    const r = await fetch(`${BASE}/api/esquemas`, { headers: { cookie: forjado } });
+    assert.equal(r.status, 401);
+  });
+
+  test("senha errada devolve 401", async () => {
+    const r = await login(CONTAS.premium, "errada");
+    assert.equal(r.status, 401);
+    assert.ok("erro" in (await r.json()));
+  });
+
+  test("página sem sessão redireciona para o login", async () => {
+    const r = await req("GET", "/", undefined, null);
+    assert.equal(r.status, 307);
+    assert.equal(new URL(r.headers.get("location")!, BASE).pathname, "/login");
+  });
+
+  test("logout expira o cookie", async () => {
+    const r = await fetch(`${BASE}/api/auth/logout`, { method: "POST", headers: { cookie } });
+    assert.equal(r.status, 204);
+    assert.match(r.headers.getSetCookie()[0], /^sessao=;.*Expires=Thu, 01 Jan 1970/);
+  });
+});
+
+describe("contas", () => {
+  test("login ignora maiúsculas e espaços no email", async () => {
+    assert.equal((await login(`  ${CONTAS.premium.toUpperCase()} `, SENHA)).status, 204);
+  });
+
+  test("uma conta não enxerga nem altera esquema de outra", async () => {
+    const alheio = await criar();
+    const outra = cookies.outra;
+    assert.deepEqual((await req<Esquema[]>("GET", "/api/esquemas", undefined, outra)).corpo, []);
+    for (const [metodo, caminho, corpo] of [
+      ["GET", `/api/esquemas/${alheio.id}`],
+      ["PUT", `/api/esquemas/${alheio.id}`, esquemaValido()],
+      ["DELETE", `/api/esquemas/${alheio.id}`],
+      ["POST", `/api/esquemas/${alheio.id}/duplicar`],
+      ["POST", `/api/esquemas/${alheio.id}/variacoes`, { nome: "X" }],
+      ["PUT", `/api/esquemas/${alheio.id}/variacoes/${alheio.variacoes[0].id}`, { nome: "X" }],
+    ] as const) {
+      assert.equal((await req(metodo, caminho, corpo, outra)).status, 404, `${metodo} ${caminho}`);
+    }
+    assert.equal((await req("GET", `/api/esquemas/${alheio.id}`)).status, 200);
+  });
+
+  test("conta free lê lista vazia e não grava nada", async () => {
+    const free = cookies.free;
+    assert.deepEqual((await req<Esquema[]>("GET", "/api/esquemas", undefined, free)).corpo, []);
+    const r = await req("POST", "/api/esquemas", esquemaValido(), free);
+    assert.equal(r.status, 403);
+    assert.match(r.corpo.erro, /premium/);
+    const [{ total }] = await sql`SELECT count(*)::int AS total FROM esquema`;
+    assert.equal(total, 0);
+  });
+
+  test("conta promovida a premium passa a gravar sem novo login", async () => {
+    const email = `promovida-${randomBytes(4).toString("hex")}@teste.local`;
+    await sql`INSERT INTO usuario (email, senha_hash) VALUES (${email}, ${await gerarHashSenha(SENHA)})`;
+    const sessao = cookieDe(await login(email, SENHA));
+    assert.equal((await req("POST", "/api/esquemas", esquemaValido(), sessao)).status, 403);
+    await sql`UPDATE usuario SET plano = 'premium' WHERE email = ${email}`;
+    assert.equal((await req("POST", "/api/esquemas", esquemaValido(), sessao)).status, 201);
+  });
+});
+
+describe("cadastro", () => {
+  const novoConvite = async () => {
+    const codigo = randomBytes(5).toString("hex").toUpperCase();
+    await sql`INSERT INTO convite (codigo) VALUES (${codigo})`;
+    return codigo;
+  };
+  const emailNovo = () => `novo-${randomBytes(4).toString("hex")}@teste.local`;
+
+  test("convite válido cria conta free e já abre a sessão", async () => {
+    const convite = await novoConvite();
+    const r = await cadastrar({ convite: convite.toLowerCase(), email: emailNovo(), senha: SENHA });
+    assert.equal(r.status, 201);
+    const sessao = cookieDe(r);
+    assert.equal((await req("GET", "/api/esquemas", undefined, sessao)).status, 200);
+    assert.equal((await req("POST", "/api/esquemas", esquemaValido(), sessao)).status, 403);
+  });
+
+  test("convite só vale uma vez", async () => {
+    const convite = await novoConvite();
+    assert.equal((await cadastrar({ convite, email: emailNovo(), senha: SENHA })).status, 201);
+    const r = await cadastrar({ convite, email: emailNovo(), senha: SENHA });
+    assert.equal(r.status, 400);
+    assert.equal((await r.json()).erro, "Convite inválido ou já usado.");
+  });
+
+  test("email já cadastrado devolve 409 e não gasta o convite", async () => {
+    const convite = await novoConvite();
+    const r = await cadastrar({ convite, email: CONTAS.free, senha: SENHA });
+    assert.equal(r.status, 409);
+    const [{ usado_em }] = await sql`SELECT usado_em FROM convite WHERE codigo = ${convite}`;
+    assert.equal(usado_em, null);
+  });
+
+  test("senha curta e email inválido devolvem 400", async () => {
+    const convite = await novoConvite();
+    assert.equal((await cadastrar({ convite, email: emailNovo(), senha: "curta" })).status, 400);
+    assert.equal((await cadastrar({ convite, email: "sem-arroba", senha: SENHA })).status, 400);
+  });
+});

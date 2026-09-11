@@ -1,0 +1,589 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { api as apiRemota, SessaoExpirada } from "@/lib/api";
+import { criarApiLocal } from "@/lib/api-local";
+import { dentroDoGramado, fixar, percentualDoPonteiro, tamanhoFicha } from "@/lib/campo";
+import type { Esquema } from "@/lib/esquemas";
+import {
+  ehMarcacao,
+  esquemaAtual,
+  estadoInicial,
+  MAX_EM_CAMPO,
+  reducer,
+  type Camada,
+  type Ferramenta,
+  type Geometria,
+  type Time,
+  type Variacao,
+} from "@/lib/quadro/estado";
+import Marca from "../Marca";
+import Cabecalho from "./Cabecalho";
+import Campo, { type AcoesCampo } from "./Campo";
+import { DialogoEsquema, DialogoVariacao, type DadosEsquema } from "./Dialogos";
+import Inspector, { type AcoesInspector } from "./Inspector";
+import Lateral, { type AcaoPlano } from "./Lateral";
+import Rail from "./Rail";
+
+const ATALHOS: Record<string, Ferramenta> = { v: "select", b: "bola", m: "mov", p: "passe", z: "zona", t: "texto" };
+
+type Foco = { esquemaId: number | null; variacaoId: number | null };
+
+function geometriaDo(campo: HTMLElement): Geometria {
+  const caixa = campo.getBoundingClientRect();
+  return {
+    raio: ((tamanhoFicha(caixa.width) * 0.8) / caixa.width) * 100,
+    proporcao: caixa.height / caixa.width,
+  };
+}
+
+function deslocamento(ev: React.KeyboardEvent | KeyboardEvent) {
+  const passo = ev.shiftKey ? 4 : 1;
+  return {
+    dx: ev.key === "ArrowLeft" ? -passo : ev.key === "ArrowRight" ? passo : 0,
+    dy: ev.key === "ArrowUp" ? -passo : ev.key === "ArrowDown" ? passo : 0,
+  };
+}
+
+const mensagemDe = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+// Conta free: o quadro roda sobre uma API local em memória e nada vai ao servidor.
+export default function Quadro({ plano }: { plano: "free" | "premium" }) {
+  const router = useRouter();
+  const [api] = useState(() => (plano === "premium" ? apiRemota : criarApiLocal()));
+  const [estado, dispatch] = useReducer(reducer, estadoInicial);
+  const estadoRef = useRef(estado);
+  const campoRef = useRef<HTMLDivElement>(null);
+  const ocupadoRef = useRef(false);
+  const cargaAtual = useRef(0);
+  const timerToast = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [bloqueado, setBloqueado] = useState(false);
+  const [toast, setToast] = useState({ texto: "", visivel: false });
+  const [dialogoEsquema, setDialogoEsquema] = useState({ aberto: false, esquema: null as Esquema | null, erro: "" });
+  const [dialogoVariacao, setDialogoVariacao] = useState({ aberto: false, erro: "" });
+
+  // Listeners da window leem o estado por aqui; o layout effect roda antes do próximo evento.
+  useLayoutEffect(() => {
+    estadoRef.current = estado;
+  });
+
+  useEffect(() => {
+    document.body.classList.toggle("ocupado", bloqueado);
+  }, [bloqueado]);
+
+  const esquema = esquemaAtual(estado);
+
+  function mostrarToast(texto: string) {
+    setToast({ texto, visivel: true });
+    clearTimeout(timerToast.current);
+    timerToast.current = setTimeout(() => setToast((t) => ({ ...t, visivel: false })), 2000);
+  }
+
+  function falhou(e: unknown, mostrar: (mensagem: string) => void) {
+    if (e instanceof SessaoExpirada) router.replace("/login");
+    else mostrar(mensagemDe(e));
+  }
+
+  const confirmarDescarte = () =>
+    !estado.sujo || confirm("Há alterações não salvas nesta variação. Descartar?");
+
+  // Só a carga mais recente escreve no estado: respostas fora de ordem são descartadas.
+  const carregar = useCallback(
+    async (opcoes: { preservarSujo?: boolean; filtro?: string; foco?: Foco; limparHistorico?: boolean } = {}) => {
+      const carga = ++cargaAtual.current;
+      let recebidos: Esquema[];
+      try {
+        recebidos = await api.listarEsquemas(opcoes.filtro ?? estadoRef.current.filtro);
+      } catch (e) {
+        if (e instanceof SessaoExpirada) router.replace("/login");
+        else if (carga === cargaAtual.current) dispatch({ tipo: "falhaCarga", mensagem: mensagemDe(e) });
+        return;
+      }
+      if (carga !== cargaAtual.current) return;
+      dispatch({
+        tipo: "carregado",
+        esquemas: recebidos,
+        preservarSujo: opcoes.preservarSujo ?? false,
+        foco: opcoes.foco,
+        limparHistorico: opcoes.limparHistorico,
+      });
+    },
+    [router, api],
+  );
+
+  useEffect(() => {
+    carregar();
+  }, [carregar]);
+
+  async function executar(acao: () => Promise<Foco | void>, aoTerminar?: () => void, preservarSujo = false) {
+    if (ocupadoRef.current) return;
+    ocupadoRef.current = true;
+    setBloqueado(true);
+    try {
+      const foco = await acao();
+      await carregar({ preservarSujo, foco: foco ?? undefined });
+      aoTerminar?.();
+    } catch (e) {
+      falhou(e, mostrarToast);
+    } finally {
+      ocupadoRef.current = false;
+      setBloqueado(false);
+    }
+  }
+
+  /* ---------- lista ---------- */
+
+  function filtrar(valor: string) {
+    if (estado.filtro === valor || !confirmarDescarte()) return;
+    dispatch({ tipo: "definir", valores: { filtro: valor } });
+    carregar({ filtro: valor });
+  }
+
+  function selecionarEsquema(id: number) {
+    if (id !== estado.esquemaId && !confirmarDescarte()) return;
+    dispatch({ tipo: "selecionarEsquema", id });
+  }
+
+  function selecionarVariacao(id: number) {
+    if (id === estado.variacaoId || !confirmarDescarte()) return;
+    dispatch({ tipo: "selecionarVariacao", id });
+  }
+
+  function excluirVariacao(dono: Esquema, v: Variacao) {
+    const ehAtual = v.id === estado.variacaoId;
+    if (ehAtual && !confirmarDescarte()) return;
+    if (!confirm(`Excluir a variação "${v.nome}"?`)) return;
+    executar(
+      async () => {
+        await api.excluirVariacao(dono.id, v.id);
+      },
+      undefined,
+      !ehAtual,
+    );
+  }
+
+  function abrirDialogoVariacao() {
+    if (!confirmarDescarte()) return;
+    setDialogoVariacao({ aberto: true, erro: "" });
+  }
+
+  /* ---------- persistência ---------- */
+
+  function salvarVariacao() {
+    const v = estado.variacao;
+    if (!v || !estado.sujo) return;
+    const { esquemaId, variacaoId } = estado;
+    executar(
+      async () => {
+        await api.atualizarVariacao(esquemaId!, variacaoId!, {
+          chave: v.chave,
+          nome: v.nome,
+          casa: v.casa,
+          visitante: v.visitante,
+          bola: v.bola,
+          desenhos: v.desenhos,
+          zonas: v.zonas,
+          anotacoes: v.anotacoes,
+        });
+      },
+      () => mostrarToast("Plano salvo"),
+    );
+  }
+
+  async function recarregarEsquema() {
+    if (!estado.esquemaId || ocupadoRef.current) return;
+    if (estado.sujo && !confirm("Há alterações não salvas. Descartar e buscar do servidor?")) return;
+    ocupadoRef.current = true;
+    try {
+      dispatch({ tipo: "recarregado", esquema: await api.obterEsquema(estado.esquemaId) });
+      mostrarToast("Estado recarregado");
+    } catch (e) {
+      falhou(e, mostrarToast);
+    } finally {
+      ocupadoRef.current = false;
+    }
+  }
+
+  function abrirDialogoEsquema(alvo: Esquema | null) {
+    setDialogoEsquema({ aberto: true, esquema: alvo, erro: "" });
+  }
+
+  async function salvarEsquema(dados: DadosEsquema) {
+    const original = dialogoEsquema.esquema;
+    if (original && dados.formacao !== original.formacao) {
+      const aviso =
+        `Trocar a formação de ${original.formacao} para ${dados.formacao} reposiciona ` +
+        "os dois times em todas as variações. Continuar?";
+      if (!confirm(aviso)) return;
+    }
+    if (ocupadoRef.current) return;
+    ocupadoRef.current = true;
+    try {
+      const salvo = original ? await api.atualizarEsquema(original.id, dados) : await api.criarEsquema(dados);
+      setDialogoEsquema((d) => ({ ...d, aberto: false }));
+      await carregar({
+        foco: { esquemaId: salvo.id, variacaoId: salvo.variacoes[0]?.id ?? null },
+        limparHistorico: true,
+      });
+      mostrarToast(original ? "Dados atualizados" : "Plano criado");
+    } catch (e) {
+      falhou(e, (erro) => setDialogoEsquema((d) => ({ ...d, erro })));
+    } finally {
+      ocupadoRef.current = false;
+    }
+  }
+
+  async function criarVariacao(nome: string) {
+    if (ocupadoRef.current) return;
+    ocupadoRef.current = true;
+    try {
+      const salvo = await api.criarVariacao(estado.esquemaId!, { nome });
+      setDialogoVariacao((d) => ({ ...d, aberto: false }));
+      await carregar({
+        foco: { esquemaId: salvo.id, variacaoId: salvo.variacoes[salvo.variacoes.length - 1].id },
+        limparHistorico: true,
+      });
+      mostrarToast("Variação criada");
+    } catch (e) {
+      falhou(e, (erro) => setDialogoVariacao((d) => ({ ...d, erro })));
+    } finally {
+      ocupadoRef.current = false;
+    }
+  }
+
+  function acaoPlano(acao: AcaoPlano) {
+    if (acao === "recarregar") {
+      recarregarEsquema();
+      return;
+    }
+    if (!confirmarDescarte()) return;
+    const id = estado.esquemaId!;
+    if (acao === "editar") abrirDialogoEsquema(esquema);
+    if (acao === "duplicar") {
+      executar(
+        async () => {
+          const copia = await api.duplicarEsquema(id);
+          return { esquemaId: copia.id, variacaoId: copia.variacoes[0]?.id ?? null };
+        },
+        () => mostrarToast("Plano duplicado"),
+      );
+    }
+    if (acao === "excluir") {
+      if (!esquema || !confirm(`Excluir o plano "${esquema.nome}" e suas variações?`)) return;
+      executar(
+        async () => {
+          await api.excluirEsquema(id);
+          return { esquemaId: null, variacaoId: null };
+        },
+        () => mostrarToast("Plano excluído"),
+      );
+    }
+  }
+
+  async function sair() {
+    if (!confirmarDescarte()) return;
+    await apiRemota.sair();
+    router.replace("/login");
+  }
+
+  /* ---------- campo ---------- */
+
+  const ponteiro = (ev: React.PointerEvent) => percentualDoPonteiro(campoRef.current!, ev);
+
+  function iniciarArrasto(ev: React.PointerEvent, camada: Camada, indice: number, extra = {}) {
+    ev.stopPropagation();
+    if (estado.ferramenta !== "select") return;
+    ev.preventDefault();
+    dispatch({ tipo: "iniciarArrasto", arrasto: { camada, indice, ...extra }, selecionar: true });
+  }
+
+  const acoesCampo: AcoesCampo = {
+    pressionarCampo(ev) {
+      const ferramenta = estado.ferramenta;
+      if (ferramenta === "select") {
+        dispatch({ tipo: "limparSelecao" });
+        return;
+      }
+      const p = ponteiro(ev);
+      if (ferramenta === "bola") {
+        dispatch({ tipo: "posicionarBola", p });
+        return;
+      }
+      if (ferramenta === "texto") {
+        const texto = prompt("Texto da nota:", "Nota");
+        if (!texto || !texto.trim()) return;
+        dispatch({ tipo: "criarNota", texto, p });
+        return;
+      }
+      ev.preventDefault();
+      dispatch({ tipo: "iniciarDesenho", p, geo: geometriaDo(campoRef.current!) });
+    },
+    pressionarFicha: (ev, time, indice) => iniciarArrasto(ev, time, indice),
+    pressionarBola: (ev) => iniciarArrasto(ev, "bola", 0),
+    pressionarNota(ev, indice) {
+      const a = estado.variacao!.anotacoes[indice];
+      const p = ponteiro(ev);
+      iniciarArrasto(ev, "anotacoes", indice, { dx: p.x - a.x, dy: p.y - a.y });
+    },
+    pressionarMarcacao(ev, camada, indice) {
+      const p = ponteiro(ev);
+      const v = estado.variacao!;
+      const base =
+        camada === "desenhos"
+          ? { x: v.desenhos[indice].x1, y: v.desenhos[indice].y1 }
+          : camada === "zonas"
+            ? v.zonas[indice]
+            : v.anotacoes[indice];
+      iniciarArrasto(ev, camada, indice, { sub: "mover", dx: p.x - base.x, dy: p.y - base.y });
+    },
+    pressionarAlca(ev, sub) {
+      ev.stopPropagation();
+      ev.preventDefault();
+      dispatch({ tipo: "iniciarArrasto", arrasto: { ...estado.selecao!, sub }, selecionar: false });
+    },
+    teclaFicha(ev, time, indice) {
+      const { dx, dy } = deslocamento(ev);
+      if (dx || dy) {
+        ev.preventDefault();
+        const j = estado.variacao![time][indice];
+        const limitado = dentroDoGramado(j.x! + dx, j.y! + dy);
+        dispatch({
+          tipo: "alterar",
+          mutar: (v) => {
+            v[time][indice].x = fixar(limitado.x);
+            v[time][indice].y = fixar(limitado.y);
+            return { selecao: { camada: time, indice } };
+          },
+        });
+        return;
+      }
+      acoesCampo.selecionarPorTecla(ev, time, indice);
+    },
+    teclaBola(ev) {
+      const { dx, dy } = deslocamento(ev);
+      if (!dx && !dy) {
+        acoesCampo.selecionarPorTecla(ev, "bola", 0);
+        return;
+      }
+      ev.preventDefault();
+      const b = estado.variacao!.bola;
+      const limitado = dentroDoGramado(b.x + dx, b.y + dy);
+      dispatch({
+        tipo: "alterar",
+        mutar: (v) => {
+          v.bola = { x: fixar(limitado.x), y: fixar(limitado.y) };
+        },
+      });
+    },
+    selecionarPorTecla(ev, camada, indice) {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      ev.preventDefault();
+      dispatch({ tipo: "selecionar", camada, indice });
+    },
+  };
+
+  /* ---------- inspector ---------- */
+
+  const alterar = (mutar: (v: Variacao) => void) => dispatch({ tipo: "alterar", mutar });
+
+  const acoesInspector: AcoesInspector = {
+    alterar: (mutar) => dispatch({ tipo: "alterar", mutar }),
+    selecionar: (camada, indice) => dispatch({ tipo: "selecionar", camada, indice }),
+    toast: mostrarToast,
+    aoBanco(time, indice) {
+      alterar((v) => {
+        Object.assign(v[time][indice], { em_campo: false, x: null, y: null });
+      });
+    },
+    escalar(time, indice) {
+      if (estado.variacao![time].filter((j) => j.em_campo).length >= MAX_EM_CAMPO) {
+        mostrarToast(`O time já tem ${MAX_EM_CAMPO} em campo.`);
+        return;
+      }
+      alterar((v) => {
+        Object.assign(v[time][indice], { em_campo: true, x: time === "casa" ? 30 : 70, y: 50 });
+      });
+    },
+    adicionarJogador(time: Time) {
+      const usados = new Set(estado.variacao![time].map((j) => j.numero));
+      let numero = 1;
+      while (usados.has(numero) && numero < 99) numero += 1;
+      if (usados.has(numero)) {
+        mostrarToast("Não há número livre entre 1 e 99 neste time.");
+        return;
+      }
+      alterar((v) => {
+        v[time].push({ numero, papel: "RES", em_campo: false, x: null, y: null });
+      });
+      mostrarToast("Jogador no banco");
+    },
+    removerMarcacao: () => dispatch({ tipo: "removerMarcacao" }),
+    abrir: (aba) =>
+      dispatch({ tipo: "definir", valores: { aba, inspectorAberto: true, inspectorFixado: true } }),
+    mostrarAba: (aba) => dispatch({ tipo: "definir", valores: { aba } }),
+    fechar: () => dispatch({ tipo: "definir", valores: { inspectorAberto: false, inspectorFixado: false } }),
+  };
+
+  /* ---------- eventos globais ---------- */
+
+  useEffect(() => {
+    // Na window, não no campo: soltar fora do campo precisa encerrar o gesto.
+    const mover = (ev: PointerEvent) => {
+      const e = estadoRef.current;
+      const campo = campoRef.current;
+      if (!(e.arrasto || e.desenho) || !campo) return;
+      dispatch({ tipo: "moverPonteiro", p: percentualDoPonteiro(campo, ev), geo: geometriaDo(campo) });
+    };
+    const soltar = () => dispatch({ tipo: "soltar" });
+
+    const tecla = (ev: KeyboardEvent) => {
+      // Ficha, bola e marcações tratam as próprias teclas e marcam o evento.
+      if (ev.defaultPrevented) return;
+      const tag = ((ev.target as HTMLElement).tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea") return;
+      const e = estadoRef.current;
+
+      const meta = ev.metaKey || ev.ctrlKey;
+      if (meta && (ev.key === "z" || ev.key === "Z")) {
+        ev.preventDefault();
+        dispatch({ tipo: "desfazer", direcao: ev.shiftKey ? "refazer" : "desfazer" });
+        return;
+      }
+      if (meta && (ev.key === "y" || ev.key === "Y")) {
+        ev.preventDefault();
+        dispatch({ tipo: "desfazer", direcao: "refazer" });
+        return;
+      }
+      if (meta) return;
+
+      if (ev.key === "Escape") {
+        dispatch({ tipo: "cancelar" });
+        return;
+      }
+      if ((ev.key === "Delete" || ev.key === "Backspace") && e.selecao) {
+        if (ehMarcacao(e.selecao.camada)) {
+          ev.preventDefault();
+          dispatch({ tipo: "removerMarcacao" });
+        }
+        return;
+      }
+      if (ev.key.startsWith("Arrow") && e.selecao && ehMarcacao(e.selecao.camada)) {
+        ev.preventDefault();
+        dispatch({ tipo: "moverMarcacaoTeclado", ...deslocamento(ev) });
+        return;
+      }
+      const alvo = ATALHOS[ev.key.toLowerCase()];
+      if (alvo && e.variacao) dispatch({ tipo: "ferramenta", id: alvo });
+    };
+
+    const sairDaPagina = (ev: BeforeUnloadEvent) => {
+      // Na free a tática inteira some ao sair da página, não só as alterações pendentes.
+      const e = estadoRef.current;
+      if (e.sujo || (plano === "free" && e.esquemas.length)) ev.preventDefault();
+    };
+
+    window.addEventListener("pointermove", mover);
+    window.addEventListener("pointerup", soltar);
+    window.addEventListener("pointercancel", soltar);
+    window.addEventListener("blur", soltar);
+    window.addEventListener("keydown", tecla);
+    window.addEventListener("beforeunload", sairDaPagina);
+    return () => {
+      window.removeEventListener("pointermove", mover);
+      window.removeEventListener("pointerup", soltar);
+      window.removeEventListener("pointercancel", soltar);
+      window.removeEventListener("blur", soltar);
+      window.removeEventListener("keydown", tecla);
+      window.removeEventListener("beforeunload", sairDaPagina);
+    };
+  }, [plano]);
+
+  /* ---------- render ---------- */
+
+  let estadoBoard = "Selecione um plano à esquerda.";
+  if (estado.erroCarga) estadoBoard = "Não foi possível carregar os planos. Recarregue a página.";
+  else if (!estado.carregado) estadoBoard = "Selecione um esquema à esquerda.";
+  else if (esquema) estadoBoard = "Este plano não tem variações.";
+  const mostrarBoard = !estado.erroCarga && esquema && estado.variacao;
+
+  return (
+    <>
+      <header className="topo">
+        <button
+          className="gaveta-btn"
+          type="button"
+          aria-label="Planos táticos"
+          onClick={() => dispatch({ tipo: "definir", valores: { gaveta: !estado.gaveta } })}
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <Marca />
+        <div className="topo-acoes">
+          {plano === "free" && (
+            <span className="plano-tag" title="Nada fica salvo: ao recarregar a página, a tática se perde.">
+              Conta free
+            </span>
+          )}
+          <button className="btn" type="button" onClick={sair}>
+            Sair
+          </button>
+        </div>
+      </header>
+
+      <main className="app">
+        <Lateral
+          estado={estado}
+          aoFiltrar={filtrar}
+          aoNovoPlano={() => confirmarDescarte() && abrirDialogoEsquema(null)}
+          aoAcaoPlano={acaoPlano}
+          aoSelecionarEsquema={selecionarEsquema}
+          aoSelecionarVariacao={selecionarVariacao}
+          aoExcluirVariacao={excluirVariacao}
+          aoNovaVariacao={abrirDialogoVariacao}
+        />
+        <section className="palco">
+          {mostrarBoard ? (
+            <div id="board">
+              <Cabecalho
+                estado={estado}
+                esquema={esquema}
+                aoSalvar={salvarVariacao}
+              />
+              <div className="board-corpo">
+                <Rail ativa={estado.ferramenta} aoTrocar={(id) => dispatch({ tipo: "ferramenta", id })} />
+                <div className="workspace">
+                  <Campo estado={estado} campoRef={campoRef} acoes={acoesCampo} />
+                </div>
+                <Inspector estado={estado} acoes={acoesInspector} />
+              </div>
+            </div>
+          ) : (
+            <p className={"estado" + (estado.erroCarga ? " erro" : "")}>{estadoBoard}</p>
+          )}
+        </section>
+        {estado.gaveta && (
+          <div className="gaveta-fundo" onClick={() => dispatch({ tipo: "definir", valores: { gaveta: false } })} />
+        )}
+      </main>
+
+      <div className={"toast" + (toast.visivel ? " toast-visivel" : "")}>{toast.texto}</div>
+
+      <DialogoEsquema
+        aberto={dialogoEsquema.aberto}
+        esquema={dialogoEsquema.esquema}
+        erro={dialogoEsquema.erro}
+        aoFechar={() => setDialogoEsquema((d) => ({ ...d, aberto: false }))}
+        aoSalvar={salvarEsquema}
+      />
+      <DialogoVariacao
+        aberto={dialogoVariacao.aberto}
+        erro={dialogoVariacao.erro}
+        aoFechar={() => setDialogoVariacao((d) => ({ ...d, aberto: false }))}
+        aoCriar={criarVariacao}
+      />
+    </>
+  );
+}
