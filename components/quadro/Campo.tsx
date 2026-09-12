@@ -245,10 +245,13 @@ export default function Campo({
   estado: e,
   campoRef,
   acoes,
+  sobreposicao,
 }: {
   estado: Estado;
   campoRef: React.RefObject<HTMLDivElement | null>;
   acoes: AcoesCampo;
+  /** Camada por cima de tudo, em % do campo (cursores da transmissão). */
+  sobreposicao?: React.ReactNode;
 }) {
   const [ficha, setFicha] = useState(32);
   const v = e.variacao!;
@@ -396,6 +399,8 @@ export default function Campo({
           {a.texto}
         </div>
       ))}
+
+      {sobreposicao}
     </div>
   );
 }

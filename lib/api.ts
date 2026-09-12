@@ -48,5 +48,12 @@ export const api = {
   sair: () => fetch("/api/auth/logout", { method: "POST" }),
 };
 
+/** Transmissão ao vivo do quadro, só premium. O visitante não usa este módulo. */
+export const apiTransmissao = {
+  iniciar: () => requisitar<{ token: string }>("/transmissao", { method: "POST" }),
+  publicar: (cena: unknown) => requisitar<null>("/transmissao", comJson("PUT", cena)),
+  encerrar: () => requisitar<null>("/transmissao", { method: "DELETE" }),
+};
+
 /** O que o quadro usa da API; a conta free recebe uma implementação local (api-local.ts). */
 export type ApiQuadro = Omit<typeof api, "sair" | "trocarSenha">;

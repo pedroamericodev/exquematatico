@@ -564,3 +564,176 @@ describe("redefinição por email", () => {
     assert.equal((await req("GET", "/api/auth/recuperacao", undefined, null)).status, 405);
   });
 });
+
+describe("transmissão ao vivo", () => {
+  type Canal = {
+    status: number;
+    /** Próximo evento com esse nome que satisfaz `condicao`; os outros são descartados. */
+    esperar: <T = unknown>(evento: string, condicao?: (dados: T) => boolean) => Promise<T>;
+    fechar: () => void;
+  };
+  const abertos: Canal[] = [];
+
+  async function canal(caminho: string, sessao: string | null = null): Promise<Canal> {
+    const controle = new AbortController();
+    const r = await fetch(BASE + caminho, { headers: sessao ? { cookie: sessao } : {}, signal: controle.signal });
+    const fila: { evento: string; dados: unknown }[] = [];
+    let avisar = () => {};
+    if (r.ok) {
+      (async () => {
+        const leitor = r.body!.pipeThrough(new TextDecoderStream()).getReader();
+        let resto = "";
+        try {
+          for (;;) {
+            const { value, done } = await leitor.read();
+            if (done) return;
+            resto += value;
+            let fim: number;
+            while ((fim = resto.indexOf("\n\n")) >= 0) {
+              const bloco = resto.slice(0, fim);
+              resto = resto.slice(fim + 2);
+              const evento = /^event: (.*)$/m.exec(bloco)?.[1];
+              if (evento) fila.push({ evento, dados: JSON.parse(/^data: (.*)$/m.exec(bloco)![1]) });
+            }
+            avisar();
+          }
+        } catch {
+          // Leitura interrompida pelo fechar() do próprio teste.
+        }
+      })();
+    }
+    const c: Canal = {
+      status: r.status,
+      esperar: (evento, condicao = () => true) =>
+        new Promise((resolver, rejeitar) => {
+          const limite = setTimeout(() => rejeitar(new Error(`evento "${evento}" não chegou`)), 3000);
+          const conferir = () => {
+            while (fila.length) {
+              const item = fila.shift()!;
+              if (item.evento === evento && condicao(item.dados as never)) {
+                clearTimeout(limite);
+                avisar = () => {};
+                resolver(item.dados as never);
+                return;
+              }
+            }
+          };
+          avisar = conferir;
+          conferir();
+        }),
+      fechar: () => controle.abort(),
+    };
+    abertos.push(c);
+    return c;
+  }
+
+  after(() => abertos.forEach((c) => c.fechar()));
+
+  async function transmitir() {
+    const r = await req<{ token: string }>("POST", "/api/transmissao", undefined, cookies.premium);
+    assert.equal(r.status, 201, r.texto);
+    const dono = await canal("/api/transmissao/eventos", cookies.premium);
+    assert.equal(dono.status, 200);
+    return { token: r.corpo.token, dono };
+  }
+
+  const cena = {
+    plano: "Saída de bola",
+    variacao: {
+      id: 91,
+      chave: "padrao",
+      nome: "Padrão",
+      casa: [{ id: 7, numero: 9, papel: "ATA", em_campo: true, x: 60, y: 40 }],
+      visitante: [],
+      bola: { x: 50, y: 50 },
+      desenhos: [{ tipo: "passe", x1: 10, y1: 10, x2: 20, y2: 20, ordem: 0 }],
+      zonas: [],
+      anotacoes: [{ texto: "Pressão", x: 30, y: 30, ordem: 0 }],
+    },
+    anotacoesDoPlano: "segredo",
+  };
+
+  test("só a conta premium transmite", async () => {
+    assert.equal((await req("POST", "/api/transmissao", undefined, null)).status, 401);
+    assert.equal((await req("POST", "/api/transmissao", undefined, cookies.free)).status, 403);
+    const r = await req<{ token: string }>("POST", "/api/transmissao", undefined, cookies.premium);
+    assert.equal(r.status, 201);
+    assert.match(r.corpo.token, /^[\w-]{32}$/);
+  });
+
+  test("link inexistente responde 404", async () => {
+    assert.equal((await canal("/api/transmissao/inventado/eventos")).status, 404);
+    const r = await req("POST", "/api/transmissao/inventado/cursor", { id: "a", chave: "b", x: 1, y: 1 }, null);
+    assert.equal(r.status, 404);
+  });
+
+  test("visitante recebe só o que aparece no campo e não grava nada", async () => {
+    const { token } = await transmitir();
+    const visitante = await canal(`/api/transmissao/${token}/eventos`);
+    assert.equal(visitante.status, 200);
+    assert.equal(await visitante.esperar("cena"), null);
+
+    assert.equal((await req("PUT", "/api/transmissao", cena, cookies.premium)).status, 204);
+    assert.deepEqual(await visitante.esperar("cena"), {
+      plano: "Saída de bola",
+      variacao: {
+        nome: "Padrão",
+        casa: [{ numero: 9, papel: "ATA", em_campo: true, x: 60, y: 40 }],
+        visitante: [],
+        bola: { x: 50, y: 50 },
+        desenhos: [{ tipo: "passe", x1: 10, y1: 10, x2: 20, y2: 20 }],
+        zonas: [],
+        anotacoes: [{ texto: "Pressão", x: 30, y: 30 }],
+      },
+    });
+
+    // Sem cookie de conta, o link não abre nenhuma escrita.
+    assert.equal((await req("PUT", "/api/transmissao", cena, null)).status, 401);
+    assert.equal((await req("POST", "/api/esquemas", esquemaValido(), null)).status, 401);
+    assert.equal((await req("POST", "/api/esquemas", esquemaValido({ variacoes: [cena.variacao] }), null)).status, 401);
+  });
+
+  test("cursor do visitante chega ao dono com presença; chave errada é recusada", async () => {
+    const { token, dono } = await transmitir();
+    const visitante = await canal(`/api/transmissao/${token}/eventos`);
+    const eu = await visitante.esperar<{ id: string; chave: string; nome: string }>("voce");
+    assert.equal(eu.nome, "Visitante 1");
+
+    const pessoas = await dono.esperar<{ id: string; dono: boolean }[]>("presenca", (p) => p.length === 2);
+    assert.ok(pessoas.some((p) => p.id === eu.id && !p.dono));
+
+    const cursor = `/api/transmissao/${token}/cursor`;
+    assert.equal((await req("POST", cursor, { id: eu.id, chave: "errada", x: 40, y: 20 }, null)).status, 404);
+    assert.equal((await req("POST", cursor, { id: eu.id, chave: eu.chave, x: 140, y: 20 }, null)).status, 400);
+    assert.equal((await req("POST", cursor, { id: eu.id, chave: eu.chave, x: 40, y: 20 }, null)).status, 204);
+    await dono.esperar<{ id: string; x: number }[]>("cursores", (lista) =>
+      lista.some((c) => c.id === eu.id && c.x === 40),
+    );
+  });
+
+  test("parar encerra para quem assiste e mata o link", async () => {
+    const { token } = await transmitir();
+    const visitante = await canal(`/api/transmissao/${token}/eventos`);
+    await visitante.esperar("voce");
+    assert.equal((await req("DELETE", "/api/transmissao", undefined, cookies.premium)).status, 204);
+    await visitante.esperar("encerrada");
+    assert.equal((await canal(`/api/transmissao/${token}/eventos`)).status, 404);
+  });
+
+  test("página de exibição não carrega o cliente da API", async () => {
+    const { token } = await transmitir();
+    const pagina = await req("GET", `/v/${token}`, undefined, null);
+    assert.equal(pagina.status, 200);
+    const scripts = [...pagina.texto.matchAll(/src="(\/_next\/static\/[^"]+\.js)"/g)].map((m) => m[1]);
+    assert.ok(scripts.length > 0);
+    for (const script of scripts) {
+      const codigo = await (await fetch(BASE + script)).text();
+      assert.ok(!codigo.includes("/esquemas"), `${script} traz chamadas da API de esquemas`);
+      assert.ok(!codigo.includes('"/transmissao"'), `${script} traz o controle do dono`);
+    }
+
+    const encerrada = await req("GET", "/v/inventado", undefined, null);
+    assert.equal(encerrada.status, 200);
+    assert.match(encerrada.texto, /Transmissão encerrada/);
+  });
+});

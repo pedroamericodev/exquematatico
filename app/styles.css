@@ -121,6 +121,27 @@ input, button, textarea, select { font: inherit; color: inherit; }
 .btn-perigo { border-color: var(--alerta-linha); background: var(--alerta-fundo); color: var(--alerta-texto); }
 .btn-perigo:hover { background: #3a1d15; border-color: var(--alerta-linha); }
 .btn-mini { height: 28px; padding: 0 10px; font-size: 12px; }
+
+/* ---- transmissão ao vivo ---- */
+.ao-vivo { display: flex; align-items: center; gap: 7px; color: var(--chalk-2); font-size: 11px; font-weight: 600; white-space: nowrap; cursor: default; }
+.ao-vivo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--alerta); box-shadow: 0 0 0 3px var(--alerta-fundo); }
+.visor-titulo { min-width: 0; margin-left: 6px; overflow: hidden; color: var(--chalk-2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.visor .palco { padding: 0; }
+.visor .campo, .visor .campo * { cursor: default; }
+.cursores { position: absolute; inset: 0; z-index: 90; pointer-events: none; }
+.cursor-remoto { position: absolute; transition: left 60ms linear, top 60ms linear; }
+.cursor-remoto svg { display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55)); }
+.cursor-remoto span {
+  position: absolute;
+  top: 16px;
+  left: 12px;
+  padding: 2px 6px;
+  background: var(--cor);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .btn-icone {
   display: flex;
   align-items: center;

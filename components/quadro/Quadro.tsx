@@ -25,6 +25,7 @@ import { DialogoConta, DialogoEsquema, DialogoVariacao, type DadosEsquema } from
 import Inspector, { type AcoesInspector } from "./Inspector";
 import Lateral, { type AcaoPlano } from "./Lateral";
 import Rail from "./Rail";
+import { ControleTransmissao, useTransmissao } from "./Transmissao";
 
 const ATALHOS: Record<string, Ferramenta> = { v: "select", b: "bola", m: "mov", p: "passe", z: "zona", t: "texto" };
 
@@ -74,6 +75,13 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
   }, [bloqueado]);
 
   const esquema = esquemaAtual(estado);
+  const transmissao = useTransmissao({
+    plano: esquema?.nome ?? null,
+    variacao: estado.variacao,
+    campoRef,
+    avisar: mostrarToast,
+    falhar: (e) => falhou(e, mostrarToast),
+  });
 
   function mostrarToast(texto: string) {
     setToast({ texto, visivel: true });
@@ -542,6 +550,7 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
               Conta free
             </span>
           )}
+          {plano === "premium" && <ControleTransmissao transmissao={transmissao} />}
           <button className="btn" type="button" onClick={() => setDialogoConta({ aberto: true, erro: "" })}>
             Conta
           </button>
@@ -573,7 +582,12 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
               <div className="board-corpo">
                 <Rail ativa={estado.ferramenta} aoTrocar={(id) => dispatch({ tipo: "ferramenta", id })} />
                 <div className="workspace">
-                  <Campo estado={estado} campoRef={campoRef} acoes={acoesCampo} />
+                  <Campo
+                    estado={estado}
+                    campoRef={campoRef}
+                    acoes={acoesCampo}
+                    sobreposicao={transmissao.sobreposicao}
+                  />
                 </div>
                 <Inspector estado={estado} acoes={acoesInspector} />
               </div>
