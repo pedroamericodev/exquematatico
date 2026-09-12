@@ -4,5 +4,6 @@
 .login .marca { margin-bottom: 4px; }
 .login .login-convite { font-family: var(--mono); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
 .login-acoes { justify-content: space-between; align-items: center; }
+.login-links { display: flex; flex-direction: column; gap: 4px; }
 .login-troca { color: var(--chalk-3); font-size: 12px; text-decoration: none; }
 .login-troca:hover { color: var(--chalk); }

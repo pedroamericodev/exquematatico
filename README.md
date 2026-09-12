@@ -22,6 +22,12 @@ ficam nela, no lugar do menu ⋯ do quadro.
 
   O plano é lido a cada requisição, então a mudança vale sem novo login.
 
+- **Senha**: logado, o botão Conta troca a senha conferindo a atual. Deslogado, "Esqueci a senha"
+  (`/recuperar`) manda um link de uso único, válido por 1 hora, que abre `/redefinir`. O envio é
+  pelo Resend: defina `RESEND_API_KEY`, `EMAIL_REMETENTE` (domínio verificado lá) e `APP_URL`, a
+  base dos links. Sem a chave nada é enviado e o link aparece no log do servidor, o que basta em
+  desenvolvimento.
+
 ## Stack
 
 - Next.js 16 (App Router) e React 19, em TypeScript.
@@ -102,6 +108,9 @@ Erros sempre vêm como `{"erro": "mensagem"}`, inclusive 404 de rota e 405.
 | POST   | `/api/auth/login`                           | 204 e cookie de sessão; 401; 429 após 5 falhas |
 | POST   | `/api/auth/cadastro`                        | 201 e cookie; 400 convite ou dados inválidos; 409 email em uso; 429 |
 | POST   | `/api/auth/logout`                          | 204                                          |
+| PATCH  | `/api/auth/senha`                           | 204; 401 senha atual errada; 400 senha inválida; 429 |
+| POST   | `/api/auth/recuperacao`                     | 204 sempre, com ou sem conta no email; 429   |
+| PATCH  | `/api/auth/recuperacao`                     | 204; 400 link inválido, expirado ou senha curta; 429 |
 
 As rotas de esquema exigem sessão (401 sem ela) e só enxergam os esquemas da própria conta:
 esquema de outra conta responde 404. Rotas que gravam respondem 403 para a conta free. As

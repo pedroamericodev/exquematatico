@@ -65,9 +65,16 @@ export default function FormAcesso({ modo }: { modo: "login" | "cadastro" }) {
           <p className="mensagem erro">{erro}</p>
         </div>
         <div className="dialogo-acoes login-acoes">
-          <Link className="login-troca" href={cadastro ? "/login" : "/cadastro"}>
-            {cadastro ? "Já tenho conta" : "Tenho um convite"}
-          </Link>
+          <div className="login-links">
+            <Link className="login-troca" href={cadastro ? "/login" : "/cadastro"}>
+              {cadastro ? "Já tenho conta" : "Tenho um convite"}
+            </Link>
+            {!cadastro && (
+              <Link className="login-troca" href="/recuperar">
+                Esqueci a senha
+              </Link>
+            )}
+          </div>
           <button className="btn btn-primario" type="submit" disabled={enviando}>
             {cadastro ? "Criar conta" : "Entrar"}
           </button>

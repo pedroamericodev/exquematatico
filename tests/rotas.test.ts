@@ -8,7 +8,7 @@
 // documento OpenAPI (Swagger fora do escopo).
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import postgres from "postgres";
@@ -123,6 +123,10 @@ before(async () => {
       HOSTNAME: "localhost",
       DATABASE_URL: urlTeste.toString(),
       SESSION_SECRET: randomBytes(32).toString("hex"),
+      // Base dos links de redefinição. A chave vai vazia de propósito: o teste não manda email,
+      // mesmo com a chave real no .env.
+      APP_URL: BASE,
+      RESEND_API_KEY: "",
     },
     stdio: ["ignore", "ignore", "inherit"],
   });
@@ -482,5 +486,81 @@ describe("troca de senha", () => {
   test("sem sessão devolve 401", async () => {
     const r = await req("PATCH", "/api/auth/senha", { atual: SENHA, nova: "outra-senha-123" }, null);
     assert.equal(r.status, 401);
+  });
+});
+
+describe("redefinição por email", () => {
+  // Cada teste usa um X-Forwarded-For próprio: o limite de tentativas é por IP, e casos
+  // diferentes não podem gastar a cota um do outro.
+  const recuperacao = (metodo: string, corpo: unknown) =>
+    fetch(`${BASE}/api/auth/recuperacao`, {
+      method: metodo,
+      headers: { "content-type": "application/json", "x-forwarded-for": randomBytes(8).toString("hex") },
+      body: JSON.stringify(corpo),
+    });
+
+  async function conta(): Promise<string> {
+    const email = `reset-${randomBytes(4).toString("hex")}@teste.local`;
+    await sql`INSERT INTO usuario (email, senha_hash, plano) VALUES (${email}, ${await gerarHashSenha(SENHA)}, 'premium')`;
+    return email;
+  }
+
+  /** Grava o link direto no banco: o token em claro só existiria no email. */
+  async function token(email: string, validadeS = 3600): Promise<string> {
+    const claro = randomBytes(32).toString("base64url");
+    const hash = createHash("sha256").update(claro).digest("hex");
+    await sql`INSERT INTO redefinicao (token_hash, usuario_id, expira_em)
+      SELECT ${hash}, id, now() + make_interval(secs => ${validadeS}) FROM usuario WHERE email = ${email}`;
+    return claro;
+  }
+
+  const links = (email: string) =>
+    sql`SELECT r.token_hash FROM redefinicao r JOIN usuario u ON u.id = r.usuario_id WHERE u.email = ${email}`;
+
+  test("pedido grava um link e o pedido novo invalida o anterior", async () => {
+    const email = await conta();
+    assert.equal((await recuperacao("POST", { email })).status, 204);
+    const [primeiro] = await links(email);
+
+    assert.equal((await recuperacao("POST", { email: email.toUpperCase() })).status, 204);
+    const atuais = await links(email);
+    assert.equal(atuais.length, 1);
+    assert.notEqual(atuais[0].token_hash, primeiro.token_hash);
+  });
+
+  test("email sem conta responde 204 e não grava nada", async () => {
+    const r = await recuperacao("POST", { email: "ninguem@teste.local" });
+    assert.equal(r.status, 204);
+    assert.equal((await links("ninguem@teste.local")).length, 0);
+  });
+
+  test("redefine a senha, consome o link e invalida a antiga", async () => {
+    const email = await conta();
+    const nova = randomBytes(12).toString("hex");
+    const link = await token(email);
+
+    assert.equal((await recuperacao("PATCH", { token: "inexistente", senha: nova })).status, 400);
+    assert.equal((await recuperacao("PATCH", { token: link, senha: "curta" })).status, 400);
+    // Senha recusada não gasta o link.
+    assert.equal((await links(email)).length, 1);
+
+    assert.equal((await recuperacao("PATCH", { token: link, senha: nova })).status, 204);
+    assert.equal((await links(email)).length, 0);
+    assert.equal((await login(email, SENHA)).status, 401);
+    assert.equal((await login(email, nova)).status, 204);
+
+    assert.equal((await recuperacao("PATCH", { token: link, senha: nova })).status, 400);
+  });
+
+  test("link expirado é recusado", async () => {
+    const email = await conta();
+    const link = await token(email, -60);
+    const r = await recuperacao("PATCH", { token: link, senha: randomBytes(12).toString("hex") });
+    assert.equal(r.status, 400);
+    assert.equal((await login(email, SENHA)).status, 204);
+  });
+
+  test("GET não é permitido", async () => {
+    assert.equal((await req("GET", "/api/auth/recuperacao", undefined, null)).status, 405);
   });
 });

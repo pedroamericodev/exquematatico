@@ -1,8 +1,8 @@
 // Contas: login, cadastro por convite e leitura do usuário da sessão.
-import { randomBytes } from "node:crypto";
-import { and, eq, isNull } from "drizzle-orm";
+import { createHash, randomBytes } from "node:crypto";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import { db, type Transacao } from "./db";
-import { convite, esquema, usuario } from "./db/schema";
+import { convite, esquema, redefinicao, usuario } from "./db/schema";
 import { ErroValidacao } from "./regras";
 import { gerarHashSenha, lerSessao, senhaConfere } from "./sessao";
 
@@ -80,6 +80,54 @@ export async function trocarSenha(usuarioId: number, atual: string, nova: string
   validarCredenciais(linha.email, nova);
   if (nova === atual) throw new ErroValidacao("A senha nova é igual à atual.");
   await db.update(usuario).set({ senha_hash: await gerarHashSenha(nova) }).where(eq(usuario.id, usuarioId));
+}
+
+export class TokenInvalido extends ErroValidacao {}
+
+const VALIDADE_REDEFINICAO_MS = 60 * 60 * 1000;
+// Token de 256 bits sorteado: hash sem sal já é caro demais de inverter, e o SHA-256 mantém a
+// comparação numa busca por chave primária.
+const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+
+/**
+ * Abre uma redefinição para o email e devolve o token do link, ou null se a conta não existe —
+ * quem chama responde igual nos dois casos, para não revelar quem tem conta. Pedir de novo
+ * invalida o link anterior.
+ */
+export async function criarRedefinicao(email: string): Promise<{ usuario: Usuario; token: string } | null> {
+  const dono = await db.query.usuario.findFirst({
+    where: eq(usuario.email, normalizarEmail(email)),
+    columns: COLUNAS,
+  });
+  if (!dono) return null;
+  const token = randomBytes(32).toString("base64url");
+  await db.transaction(async (tx) => {
+    await tx.delete(redefinicao).where(eq(redefinicao.usuario_id, dono.id));
+    await tx.insert(redefinicao).values({
+      token_hash: hashToken(token),
+      usuario_id: dono.id,
+      expira_em: new Date(Date.now() + VALIDADE_REDEFINICAO_MS),
+    });
+  });
+  return { usuario: dono, token };
+}
+
+/** Troca a senha pelo token do email, de uso único. Senha recusada mantém o link valendo. */
+export async function redefinirSenha(token: string, nova: string): Promise<void> {
+  return db.transaction(async (tx) => {
+    // O DELETE condicional consome o token: dois pedidos com o mesmo link, só um passa.
+    const [consumido] = await tx
+      .delete(redefinicao)
+      .where(and(eq(redefinicao.token_hash, hashToken(token)), gt(redefinicao.expira_em, new Date())))
+      .returning({ usuario_id: redefinicao.usuario_id });
+    if (!consumido) throw new TokenInvalido("Link inválido ou expirado. Peça outro.");
+    const dono = (await tx.query.usuario.findFirst({ where: eq(usuario.id, consumido.usuario_id) }))!;
+    validarCredenciais(dono.email, nova);
+    await tx
+      .update(usuario)
+      .set({ senha_hash: await gerarHashSenha(nova) })
+      .where(eq(usuario.id, dono.id));
+  });
 }
 
 // Sem 0/O e 1/I: o código é digitado a partir de uma mensagem.

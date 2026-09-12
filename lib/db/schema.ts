@@ -50,6 +50,19 @@ export const convite = pgTable("convite", {
   usuario_id: integer().references(() => usuario.id, { onDelete: "set null" }),
 });
 
+/** Redefinição de senha por email: o token só existe em claro no link, aqui fica o hash. */
+export const redefinicao = pgTable(
+  "redefinicao",
+  {
+    token_hash: text().primaryKey(),
+    usuario_id: integer()
+      .notNull()
+      .references(() => usuario.id, { onDelete: "cascade" }),
+    expira_em: timestamp({ withTimezone: true, precision: 0 }).notNull(),
+  },
+  (t) => [index("idx_redefinicao_usuario").on(t.usuario_id)],
+);
+
 export const esquema = pgTable(
   "esquema",
   {
