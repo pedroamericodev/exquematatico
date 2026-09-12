@@ -11,7 +11,8 @@ services:
       - DATABASE_URL=postgres://exquematatico:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/exquematatico
       - SESSION_SECRET=${SERVICE_PASSWORD_64_SESSION}
       # Base dos links enviados por email; não sai do Host da requisição, que é falsificável.
-      - APP_URL=${SERVICE_FQDN_APP_3000}
+      # Definida na UI do Coolify, com o mesmo domínio do serviço e o esquema junto.
+      - APP_URL=${APP_URL}
       # Envio do email de redefinição. Sem a chave, o link só vai para o log do servidor.
       - RESEND_API_KEY=${RESEND_API_KEY}
       - EMAIL_REMETENTE=${EMAIL_REMETENTE}

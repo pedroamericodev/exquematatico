@@ -148,7 +148,9 @@ repositório e no app do Coolify.
 1. A senha do Postgres e o `SESSION_SECRET` são variáveis mágicas do Coolify
    (`SERVICE_PASSWORD_POSTGRES`, `SERVICE_PASSWORD_64_SESSION`): ele gera os valores no
    primeiro deploy.
-2. No serviço `app`, configure o domínio com a porta 3000.
+2. No serviço `app`, configure o domínio com a porta 3000 e defina na UI `APP_URL` (o mesmo
+   domínio, com `https://`), `RESEND_API_KEY` e `EMAIL_REMETENTE`. Sem `APP_URL` o pedido de
+   redefinição responde 500, em vez de mandar um link com o domínio errado.
 3. Depois do primeiro deploy, crie a conta premium e convites dentro do container da app
    (a senha é pedida no terminal):
 
