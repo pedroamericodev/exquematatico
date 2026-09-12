@@ -1,9 +1,9 @@
 // Regras de negócio sem banco: validação do payload e geração das variações. Usadas pelo
 // servidor (esquemas.ts) e pelo modo local da conta free, que roda tudo no navegador.
 import type { anotacao, desenho, jogador, variacao, zona } from "./db/schema";
-import { TIMES } from "./dominio";
+import { MAX_ETAPAS, TIMES } from "./dominio";
 import * as formacaoMod from "./formacao";
-import { ErroValidacao, type EsquemaIn, type JogadorIn, type VariacaoIn } from "./validacao";
+import { ErroValidacao, type EsquemaIn, type EtapaIn, type JogadorIn, type VariacaoIn } from "./validacao";
 
 export { ErroValidacao };
 
@@ -39,6 +39,7 @@ export type VariacaoNova = {
   desenhos: DesenhoNovo[];
   zonas: ZonaNova[];
   anotacoes: AnotacaoNova[];
+  etapas: EtapaIn[];
 };
 
 // Mesmo formato do isoformat(timespec="seconds") do MVP: 2026-09-05T20:00:00+00:00.
@@ -116,6 +117,34 @@ function validarAnotacoes(anotacoes: VariacaoIn["anotacoes"]): AnotacaoNova[] {
   });
 }
 
+/** Etapas depois do início: cada posição é de um jogador que está em campo na variação. */
+function validarEtapas(etapas: EtapaIn[], jogadores: JogadorNovo[]): EtapaIn[] {
+  if (etapas.length > MAX_ETAPAS - 1) {
+    throw new ErroValidacao(`A jogada tem no máximo ${MAX_ETAPAS} etapas, contando o início.`);
+  }
+  const emCampo = new Set(jogadores.filter((j) => j.em_campo).map((j) => `${j.time}:${j.numero}`));
+  return etapas.map((etapa, i) => {
+    const posicionados = new Set<string>();
+    for (const p of etapa.posicoes) {
+      const chave = `${p.time}:${p.numero}`;
+      if (!emCampo.has(chave)) {
+        throw new ErroValidacao(`A etapa ${i + 1} posiciona o jogador ${p.numero} (${p.time}), que não está em campo.`);
+      }
+      if (posicionados.has(chave)) {
+        throw new ErroValidacao(`A etapa ${i + 1} posiciona o jogador ${p.numero} (${p.time}) duas vezes.`);
+      }
+      posicionados.add(chave);
+    }
+    return {
+      bola: etapa.bola,
+      posicoes: etapa.posicoes,
+      desenhos: etapa.desenhos,
+      zonas: validarZonas(etapa.zonas),
+      anotacoes: validarAnotacoes(etapa.anotacoes),
+    };
+  });
+}
+
 export function validarVariacao(payload: VariacaoIn): VariacaoNova {
   const nome = textoObrigatorio(payload.nome || NOMES_FIXOS[payload.chave], "nome");
   const jogadores = TIMES.flatMap((time) => validarJogadores(payload[time], time));
@@ -129,6 +158,7 @@ export function validarVariacao(payload: VariacaoIn): VariacaoNova {
     desenhos: payload.desenhos,
     zonas: validarZonas(payload.zonas),
     anotacoes: validarAnotacoes(payload.anotacoes),
+    etapas: validarEtapas(payload.etapas, jogadores),
   };
 }
 
@@ -194,6 +224,8 @@ export function variacoesIniciais(textoFormacao: string): VariacaoNova[] {
     desenhos: [],
     zonas: [],
     anotacoes: [],
+    // Formação nova reposiciona todo mundo: etapas antigas não teriam mais sentido.
+    etapas: [],
   }));
 }
 

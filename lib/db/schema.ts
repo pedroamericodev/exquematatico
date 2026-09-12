@@ -6,6 +6,7 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -13,6 +14,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { CHAVES, PLANOS, TIMES, TIMES_ZONA, TIPOS, TIPOS_DESENHO } from "../dominio";
+import type { EtapaIn } from "../validacao";
 
 const umDe = (coluna: AnyPgColumn, valores: readonly string[]) =>
   sql`${coluna} IN (${sql.raw(valores.map((v) => `'${v}'`).join(", "))})`;
@@ -91,6 +93,10 @@ export const variacao = pgTable(
     ordem: integer().notNull(),
     bola_x: doublePrecision().notNull().default(50),
     bola_y: doublePrecision().notNull().default(50),
+    // Etapas da jogada depois do início (que são as colunas e tabelas acima). Em JSONB, não em
+    // tabelas: são sempre lidas e regravadas inteiras com a variação, nunca consultadas à parte.
+    // Os limites de coordenada que os CHECKs garantem nas tabelas aqui vêm da validação.
+    etapas: jsonb().$type<EtapaIn[]>().notNull().default([]),
   },
   (t) => [
     index("idx_variacao_esquema").on(t.esquema_id),

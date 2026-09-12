@@ -1,0 +1,1 @@
+ALTER TABLE "variacao" ADD COLUMN "etapas" jsonb DEFAULT '[]'::jsonb NOT NULL;

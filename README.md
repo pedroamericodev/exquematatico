@@ -33,6 +33,12 @@ ficam nela, no lugar do menu ⋯ do quadro.
   sessão de conta. O link vale enquanto a transmissão está aberta; Parar, fechar a aba (15 s de
   tolerância) ou reiniciar o servidor o encerram. Fica em memória, então pressupõe uma instância
   da app.
+- **Jogada animada**: a barra "Jogada", acima do campo, divide a variação em até 8 etapas. O
+  Início é a variação como sempre foi; "+" cria a etapa seguinte copiando as posições, sem setas,
+  zonas e notas, que são de cada etapa. Em cada etapa você move jogadores e bola e desenha o que
+  quiser. O elenco (quem existe, número, papel, quem está em campo) é um só para todas. Reproduzir
+  passa pelas etapas com fichas, bola e notas deslizando; na transmissão, quem assiste vê a mesma
+  animação. As etapas são salvas com a variação; trocar a formação do plano as descarta.
 
 ## Stack
 
@@ -136,6 +142,9 @@ Diferenças em relação ao MVP:
 - Sem CORS: o front é servido pela mesma origem.
 - Sem Swagger.
 - A validação de forma não converte tipos: `"5"` num campo numérico é recusado com 400.
+- Variação ganhou `etapas` (opcional, padrão `[]`): até 7 etapas depois do início, cada uma com
+  `bola`, `posicoes` (`{time, numero, x, y}` de jogadores em campo; quem falta fica onde estava),
+  `desenhos`, `zonas` e `anotacoes`.
 
 ## Banco
 

@@ -312,6 +312,46 @@ body.ocupado .btn, body.ocupado .ferramenta { pointer-events: none; opacity: 0.6
 #board { display: contents; }
 #board[hidden] { display: none; }
 
+/* ---- jogada: etapas da variação e reprodução ---- */
+.etapas {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 6px 12px 6px 16px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.etapas-rotulo { color: var(--chalk-3); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.etapas-lista { display: flex; gap: 4px; }
+.etapa {
+  min-width: 30px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--chalk-2);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.etapa:hover:not(:disabled) { border-color: var(--line-3); color: var(--chalk); }
+.etapa:disabled { cursor: default; }
+.etapa-atual { border-color: var(--chalk); background: var(--chalk); color: var(--ink); }
+.etapa-atual:hover:not(:disabled) { color: var(--ink); }
+.etapa-tocando { border-color: var(--casa); color: var(--casa); }
+.etapa-nova { color: var(--chalk-3); }
+.etapas-acoes { display: flex; gap: 8px; margin-left: auto; }
+
+/* Só na reprodução: no arrasto, a transição deixaria a ficha atrás do ponteiro. */
+.campo.reproduzindo .ficha-wrap,
+.campo.reproduzindo .bola-wrap,
+.campo.reproduzindo .nota { transition: left 0.9s ease-in-out, top 0.9s ease-in-out; }
+
 .board-cabecalho {
   display: flex;
   align-items: center;

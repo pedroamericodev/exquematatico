@@ -11,12 +11,14 @@ const INTERVALO_CENA_MS = 80;
 export function useTransmissao({
   plano,
   variacao,
+  animando,
   campoRef,
   avisar,
   falhar,
 }: {
   plano: string | null;
   variacao: Variacao | null;
+  animando: boolean;
   campoRef: React.RefObject<HTMLDivElement | null>;
   avisar: (texto: string) => void;
   falhar: (e: unknown) => void;
@@ -37,8 +39,8 @@ export function useTransmissao({
   );
 
   useEffect(() => {
-    if (ativa) publicar(plano && variacao ? { plano, variacao } : null);
-  }, [ativa, plano, variacao, publicar]);
+    if (ativa) publicar(plano && variacao ? { plano, variacao, animando } : null);
+  }, [ativa, plano, variacao, animando, publicar]);
 
   async function copiar(alvo = token) {
     const link = `${location.origin}/v/${alvo}`;

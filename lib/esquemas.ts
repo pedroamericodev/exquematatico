@@ -46,6 +46,7 @@ async function gravarVariacoes(tx: Transacao, esquemaId: number, variacoes: Vari
         ordem,
         bola_x: v.bola_x,
         bola_y: v.bola_y,
+        etapas: v.etapas,
       })
       .returning({ id: variacao.id });
     await inserirConteudo(tx, id, v);
@@ -101,6 +102,7 @@ function montarEsquema(e: EsquemaLido) {
         desenhos: v.desenhos,
         zonas: v.zonas,
         anotacoes: v.anotacoes,
+        etapas: v.etapas,
       };
     }),
   };
@@ -199,6 +201,7 @@ export async function duplicarEsquema(usuarioId: number, esquemaId: number): Pro
     desenhos: v.desenhos,
     zonas: v.zonas,
     anotacoes: v.anotacoes,
+    etapas: v.etapas,
   }));
   const id = await db.transaction(async (tx) => {
     const [{ id }] = await tx
@@ -270,6 +273,7 @@ export async function criarVariacao(
         ordem: (proxima ?? -1) + 1,
         bola_x: dados.bola_x,
         bola_y: dados.bola_y,
+        etapas: dados.etapas,
       })
       .returning({ id: variacao.id });
     await inserirConteudo(tx, id, dados);
@@ -290,7 +294,7 @@ export async function atualizarVariacao(
     const dados = validarVariacao({ ...payload, chave: linha.chave });
     await tx
       .update(variacao)
-      .set({ nome: dados.nome, bola_x: dados.bola_x, bola_y: dados.bola_y })
+      .set({ nome: dados.nome, bola_x: dados.bola_x, bola_y: dados.bola_y, etapas: dados.etapas })
       .where(eq(variacao.id, variacaoId));
     for (const tabela of [jogador, desenho, zona, anotacao]) {
       await tx.delete(tabela).where(eq(tabela.variacao_id, variacaoId));

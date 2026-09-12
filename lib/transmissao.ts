@@ -12,7 +12,10 @@ import { VariacaoIn } from "./validacao";
 export const CenaIn = z
   .object({
     plano: z.string().max(80),
-    variacao: VariacaoIn.omit({ chave: true }),
+    // A variação da etapa na tela: as outras etapas não saem do navegador do dono.
+    variacao: VariacaoIn.omit({ chave: true, etapas: true }),
+    // Reprodução da jogada em curso: o campo de quem assiste anima entre as etapas também.
+    animando: z.boolean().default(false),
   })
   .nullable();
 export type Cena = z.infer<typeof CenaIn>;

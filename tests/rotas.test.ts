@@ -305,6 +305,66 @@ describe("rotas de variação", () => {
     assert.equal(salva.anotacoes[0].texto, "Troca de lado");
   });
 
+  test("grava as etapas da jogada, e duplicar leva junto", async () => {
+    const base = esquema.variacoes[0];
+    const titular = base.casa.find((j) => j.em_campo)!;
+    const etapas = [
+      {
+        bola: { x: 60, y: 40 },
+        posicoes: [{ time: "casa", numero: titular.numero, x: 70, y: 45 }],
+        desenhos: [{ tipo: "passe", x1: 50, y1: 50, x2: 60, y2: 40 }],
+        zonas: [{ time: "neutra", x: 60, y: 20, largura: 20, altura: 30 }],
+        anotacoes: [{ texto: "Chute", x: 80, y: 30 }],
+      },
+      { bola: { x: 97, y: 50 }, posicoes: [], desenhos: [], zonas: [], anotacoes: [] },
+    ];
+    const r = await req("PUT", `/api/esquemas/${esquema.id}/variacoes/${variacaoId}`, {
+      nome: base.nome,
+      casa: base.casa,
+      visitante: base.visitante,
+      etapas,
+    });
+    assert.equal(r.status, 200, r.texto);
+    assert.deepEqual(r.corpo.variacoes.find((v) => v.id === variacaoId)!.etapas, etapas);
+    assert.ok(r.corpo.variacoes.filter((v) => v.id !== variacaoId).every((v) => v.etapas.length === 0));
+
+    const copia = await req("POST", `/api/esquemas/${esquema.id}/duplicar`);
+    assert.deepEqual(copia.corpo.variacoes[0].etapas, etapas);
+  });
+
+  test("recusa etapa demais, jogador fora de campo e zona fora do campo", async () => {
+    const base = esquema.variacoes[0];
+    const url = `/api/esquemas/${esquema.id}/variacoes/${variacaoId}`;
+    const comEtapas = (etapas: unknown[]) => ({ nome: base.nome, casa: base.casa, visitante: base.visitante, etapas });
+    const vazia = { bola: { x: 50, y: 50 } };
+
+    let r = await req("PUT", url, comEtapas(Array(8).fill(vazia)));
+    assert.equal(r.status, 400);
+    assert.equal(r.corpo.erro, "A jogada tem no máximo 8 etapas, contando o início.");
+
+    r = await req("PUT", url, comEtapas([{ ...vazia, posicoes: [{ time: "casa", numero: 99, x: 1, y: 1 }] }]));
+    assert.equal(r.status, 400);
+    assert.equal(r.corpo.erro, "A etapa 1 posiciona o jogador 99 (casa), que não está em campo.");
+
+    r = await req("PUT", url, comEtapas([{ ...vazia, zonas: [{ x: 90, y: 10, largura: 20, altura: 5 }] }]));
+    assert.equal(r.status, 400);
+    assert.equal(r.corpo.erro, "A zona ultrapassa o limite do campo.");
+  });
+
+  test("trocar a formação descarta as etapas", async () => {
+    const base = esquema.variacoes[0];
+    const salva = await req("PUT", `/api/esquemas/${esquema.id}/variacoes/${variacaoId}`, {
+      nome: base.nome,
+      casa: base.casa,
+      visitante: base.visitante,
+      etapas: [{ bola: { x: 1, y: 1 } }],
+    });
+    assert.equal(salva.status, 200, salva.texto);
+    const r = await req("PUT", `/api/esquemas/${esquema.id}`, { nome: esquema.nome, formacao: "4-4-2", tipo: esquema.tipo });
+    assert.equal(r.status, 200, r.texto);
+    assert.ok(r.corpo.variacoes.every((v) => v.etapas.length === 0));
+  });
+
   test("desenho de tipo inválido devolve 400", async () => {
     const r = await req("PUT", `/api/esquemas/${esquema.id}/variacoes/${variacaoId}`, {
       nome: "X",
@@ -685,6 +745,7 @@ describe("transmissão ao vivo", () => {
         zonas: [],
         anotacoes: [{ texto: "Pressão", x: 30, y: 30 }],
       },
+      animando: false,
     });
 
     // Sem cookie de conta, o link não abre nenhuma escrita.

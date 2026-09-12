@@ -13,21 +13,27 @@ import {
   MAX_EM_CAMPO,
   reducer,
   type Camada,
+  type Estado,
   type Ferramenta,
   type Geometria,
   type Time,
   type Variacao,
 } from "@/lib/quadro/estado";
+import { etapasDe } from "@/lib/quadro/etapas";
 import Marca from "../Marca";
 import Cabecalho from "./Cabecalho";
-import Campo, { type AcoesCampo } from "./Campo";
+import Campo, { SEM_ACOES, type AcoesCampo } from "./Campo";
 import { DialogoConta, DialogoEsquema, DialogoVariacao, type DadosEsquema } from "./Dialogos";
+import Etapas from "./Etapas";
 import Inspector, { type AcoesInspector } from "./Inspector";
 import Lateral, { type AcaoPlano } from "./Lateral";
 import Rail from "./Rail";
 import { ControleTransmissao, useTransmissao } from "./Transmissao";
 
 const ATALHOS: Record<string, Ferramenta> = { v: "select", b: "bola", m: "mov", p: "passe", z: "zona", t: "texto" };
+// Cada etapa fica na tela por PASSO_MS; o deslize (styles.css) leva 0,9 s dele.
+const PASSO_MS = 1300;
+const PAUSA_FINAL_MS = 1000;
 
 type Foco = { esquemaId: number | null; variacaoId: number | null };
 
@@ -64,6 +70,8 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
   const [dialogoEsquema, setDialogoEsquema] = useState({ aberto: false, esquema: null as Esquema | null, erro: "" });
   const [dialogoVariacao, setDialogoVariacao] = useState({ aberto: false, erro: "" });
   const [dialogoConta, setDialogoConta] = useState({ aberto: false, erro: "" });
+  /** Etapa tocando na reprodução da jogada; null fora dela. */
+  const [reproducao, setReproducao] = useState<number | null>(null);
 
   // Listeners da window leem o estado por aqui; o layout effect roda antes do próximo evento.
   useLayoutEffect(() => {
@@ -75,9 +83,26 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
   }, [bloqueado]);
 
   const esquema = esquemaAtual(estado);
+  // Na reprodução o campo mostra a etapa que toca, sem seleção nem gesto em curso.
+  const tocando = reproducao !== null && estado.variacao ? Math.min(reproducao, estado.quadros.length - 1) : null;
+  const exibido: Estado =
+    tocando === null
+      ? estado
+      : {
+          ...estado,
+          variacao: { ...estado.variacao!, ...estado.quadros[tocando] },
+          selecao: null,
+          arrasto: null,
+          desenho: null,
+          ancora: null,
+          ferramenta: "select",
+        };
+  // A etapa inicial entra sem deslize: o campo pula para ela e só as seguintes animam.
+  const animando = tocando !== null && tocando > 0;
   const transmissao = useTransmissao({
     plano: esquema?.nome ?? null,
-    variacao: estado.variacao,
+    variacao: exibido.variacao,
+    animando,
     campoRef,
     avisar: mostrarToast,
     falhar: (e) => falhou(e, mostrarToast),
@@ -182,18 +207,21 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
   function salvarVariacao() {
     const v = estado.variacao;
     if (!v || !estado.sujo) return;
-    const { esquemaId, variacaoId } = estado;
+    const { esquemaId, variacaoId, quadros } = estado;
+    // O início vai nos campos de sempre, qualquer que seja a etapa na tela; o resto, em `etapas`.
+    const inicio = quadros[0];
     executar(
       async () => {
         await api.atualizarVariacao(esquemaId!, variacaoId!, {
           chave: v.chave,
           nome: v.nome,
-          casa: v.casa,
-          visitante: v.visitante,
-          bola: v.bola,
-          desenhos: v.desenhos,
-          zonas: v.zonas,
-          anotacoes: v.anotacoes,
+          casa: inicio.casa,
+          visitante: inicio.visitante,
+          bola: inicio.bola,
+          desenhos: inicio.desenhos,
+          zonas: inicio.zonas,
+          anotacoes: inicio.anotacoes,
+          etapas: etapasDe(quadros),
         });
       },
       () => mostrarToast("Plano salvo"),
@@ -406,6 +434,32 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
     },
   };
 
+  /* ---------- jogada ---------- */
+
+  useEffect(() => {
+    if (reproducao === null) return;
+    const ultima = estado.quadros.length - 1;
+    const timer = setTimeout(
+      () => setReproducao(reproducao < ultima ? reproducao + 1 : null),
+      reproducao < ultima ? PASSO_MS : PAUSA_FINAL_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [reproducao, estado.quadros.length]);
+
+  function reproduzir() {
+    if (reproducao !== null) {
+      setReproducao(null);
+      return;
+    }
+    // Sem seleção nem desenho pela metade: o que tocar é só a jogada.
+    dispatch({ tipo: "cancelar" });
+    setReproducao(0);
+  }
+
+  function excluirEtapa() {
+    if (confirm(`Excluir a etapa ${estado.etapa} da jogada?`)) dispatch({ tipo: "excluirEtapa" });
+  }
+
   /* ---------- inspector ---------- */
 
   const alterar = (mutar: (v: Variacao) => void) => dispatch({ tipo: "alterar", mutar });
@@ -579,14 +633,24 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
                 esquema={esquema}
                 aoSalvar={salvarVariacao}
               />
+              <Etapas
+                total={estado.quadros.length}
+                atual={estado.etapa}
+                tocando={tocando}
+                aoIr={(indice) => dispatch({ tipo: "irParaEtapa", indice })}
+                aoNova={() => dispatch({ tipo: "novaEtapa" })}
+                aoExcluir={excluirEtapa}
+                aoReproduzir={reproduzir}
+              />
               <div className="board-corpo">
                 <Rail ativa={estado.ferramenta} aoTrocar={(id) => dispatch({ tipo: "ferramenta", id })} />
                 <div className="workspace">
                   <Campo
-                    estado={estado}
+                    estado={exibido}
                     campoRef={campoRef}
-                    acoes={acoesCampo}
+                    acoes={tocando === null ? acoesCampo : SEM_ACOES}
                     sobreposicao={transmissao.sobreposicao}
+                    animando={animando}
                   />
                 </div>
                 <Inspector estado={estado} acoes={acoesInspector} />

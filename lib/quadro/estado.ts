@@ -1,9 +1,13 @@
 // Estado do quadro e todas as transições. Reducer puro: nunca muta o estado recebido.
 // `variacao` é a cópia de trabalho; só o Salvar a envia para a API.
 import { dentroDoGramado, fixar, JOGO, limitar, type Ponto } from "../campo";
+import { MAX_ETAPAS } from "../dominio";
 import type { Esquema } from "../esquemas";
+import { quadrosDe, sincronizar, type Quadro } from "./etapas";
 
-export type Variacao = Esquema["variacoes"][number];
+type VariacaoGuardada = Esquema["variacoes"][number];
+/** A variação na etapa em edição; as etapas ficam em `Estado.quadros`. */
+export type Variacao = Omit<VariacaoGuardada, "etapas">;
 export type Jogador = Variacao["casa"][number];
 export type Time = "casa" | "visitante";
 export type CamadaMarcacao = "desenhos" | "zonas" | "anotacoes";
@@ -35,6 +39,9 @@ export type Estado = {
   esquemaId: number | null;
   variacaoId: number | null;
   variacao: Variacao | null;
+  /** Início e etapas da jogada; `variacao` mostra `quadros[etapa]` e é sincronizada de volta. */
+  quadros: Quadro[];
+  etapa: number;
   selecao: Selecao | null;
   arrasto: Arrasto | null;
   fotoAnterior: Variacao | null;
@@ -59,6 +66,8 @@ export const estadoInicial: Estado = {
   esquemaId: null,
   variacaoId: null,
   variacao: null,
+  quadros: [],
+  etapa: 0,
   selecao: null,
   arrasto: null,
   fotoAnterior: null,
@@ -103,7 +112,10 @@ export type Acao =
   | { tipo: "criarNota"; texto: string; p: Ponto }
   | { tipo: "removerMarcacao" }
   | { tipo: "moverMarcacaoTeclado"; dx: number; dy: number }
-  | { tipo: "cancelar" };
+  | { tipo: "cancelar" }
+  | { tipo: "irParaEtapa"; indice: number }
+  | { tipo: "novaEtapa" }
+  | { tipo: "excluirEtapa" };
 
 export function clonarVariacao(v: Variacao): Variacao {
   return {
@@ -133,11 +145,25 @@ function marcarSujo(e: Estado, valor: boolean): Estado {
     ...e,
     sujo: false,
     alteracoes: 0,
-    persistido: e.variacao ? JSON.stringify(e.variacao) : null,
+    persistido: e.variacao ? JSON.stringify(sincronizar(e.quadros, e.etapa, e.variacao)) : null,
   };
 }
 
-const chaveHistorico = (e: Estado) => `${e.esquemaId}::${e.variacaoId}`;
+/** Abre a variação guardada na etapa pedida, ou na última se essa não existe mais. */
+function abrir(v: VariacaoGuardada | null | undefined, etapa: number) {
+  if (!v) return { variacao: null, quadros: [], etapa: 0 };
+  const quadros = quadrosDe(v);
+  const indice = Math.min(etapa, quadros.length - 1);
+  return { variacao: { ...clonarVariacao(v), ...structuredClone(quadros[indice]) }, quadros, etapa: indice };
+}
+
+// Desfazer vale dentro de uma etapa; criar ou excluir etapa desloca os índices e zera o da variação.
+const chaveHistorico = (e: Estado) => `${e.esquemaId}::${e.variacaoId}::${e.etapa}`;
+
+function semHistoricoDaVariacao(e: Estado): Estado["historico"] {
+  const prefixo = `${e.esquemaId}::${e.variacaoId}::`;
+  return Object.fromEntries(Object.entries(e.historico).filter(([chave]) => !chave.startsWith(prefixo)));
+}
 
 function empilhar(e: Estado, fotoAnterior: Variacao): Estado {
   const chave = chaveHistorico(e);
@@ -279,7 +305,14 @@ function confirmarDesenho(e: Estado): Estado {
   return selecionar(trocarFerramenta(novo, "select"), "desenhos", novo.variacao!.desenhos.length - 1);
 }
 
+/** Toda mudança na variação em edição volta para o quadro da etapa (e o elenco, para todas). */
 export function reducer(e: Estado, acao: Acao): Estado {
+  const novo = reduzir(e, acao);
+  if (!novo.variacao || novo.variacao === e.variacao) return novo;
+  return { ...novo, quadros: sincronizar(novo.quadros, novo.etapa, novo.variacao) };
+}
+
+function reduzir(e: Estado, acao: Acao): Estado {
   switch (acao.tipo) {
     case "definir":
       return { ...e, ...acao.valores };
@@ -301,7 +334,7 @@ export function reducer(e: Estado, acao: Acao): Estado {
         variacaoId: variacao?.id ?? null,
       };
       if (acao.preservarSujo && mesmaVariacao && e.sujo) return novo;
-      return marcarSujo({ ...novo, variacao: variacao ? clonarVariacao(variacao) : null, selecao: null }, false);
+      return marcarSujo({ ...novo, ...abrir(variacao, mesmaVariacao ? e.etapa : 0), selecao: null }, false);
     }
 
     case "falhaCarga":
@@ -316,7 +349,7 @@ export function reducer(e: Estado, acao: Acao): Estado {
           ...e,
           esquemas,
           variacaoId: variacao?.id ?? null,
-          variacao: variacao ? clonarVariacao(variacao) : null,
+          ...abrir(variacao, variacao?.id === e.variacaoId ? e.etapa : 0),
           selecao: null,
           historico: {},
         },
@@ -334,7 +367,7 @@ export function reducer(e: Estado, acao: Acao): Estado {
           ...e,
           esquemaId: acao.id,
           variacaoId: primeira?.id ?? null,
-          variacao: primeira ? clonarVariacao(primeira) : null,
+          ...abrir(primeira, 0),
           selecao: null,
           gaveta: false,
         },
@@ -345,7 +378,7 @@ export function reducer(e: Estado, acao: Acao): Estado {
     case "selecionarVariacao": {
       const v = esquemaAtual(e)?.variacoes.find((x) => x.id === acao.id);
       if (acao.id === e.variacaoId || !v) return e;
-      return marcarSujo({ ...e, variacaoId: acao.id, variacao: clonarVariacao(v), selecao: null }, false);
+      return marcarSujo({ ...e, variacaoId: acao.id, ...abrir(v, 0), selecao: null }, false);
     }
 
     case "selecionar":
@@ -381,7 +414,7 @@ export function reducer(e: Estado, acao: Acao): Estado {
             : { passado: destino, futuro: restante },
         },
       };
-      return marcarSujo(novo, JSON.stringify(variacao) !== e.persistido);
+      return marcarSujo(novo, JSON.stringify(sincronizar(e.quadros, e.etapa, variacao)) !== e.persistido);
     }
 
     case "iniciarArrasto": {
@@ -482,5 +515,55 @@ export function reducer(e: Estado, acao: Acao): Estado {
 
     case "cancelar":
       return trocarFerramenta({ ...e, desenho: null, selecao: null }, "select");
+
+    case "irParaEtapa": {
+      if (!e.variacao || acao.indice === e.etapa || !e.quadros[acao.indice]) return e;
+      return {
+        ...e,
+        etapa: acao.indice,
+        variacao: { ...e.variacao, ...structuredClone(e.quadros[acao.indice]) },
+        selecao: null,
+        arrasto: null,
+        desenho: null,
+        ancora: null,
+      };
+    }
+
+    case "novaEtapa": {
+      if (!e.variacao || e.quadros.length >= MAX_ETAPAS) return e;
+      // Parte das posições desta etapa; setas, zonas e notas são de cada etapa.
+      const nova: Quadro = { ...structuredClone(e.quadros[e.etapa]), desenhos: [], zonas: [], anotacoes: [] };
+      const etapa = e.etapa + 1;
+      return marcarSujo(
+        {
+          ...e,
+          quadros: [...e.quadros.slice(0, etapa), nova, ...e.quadros.slice(etapa)],
+          etapa,
+          variacao: { ...e.variacao, ...structuredClone(nova) },
+          selecao: null,
+          historico: semHistoricoDaVariacao(e),
+          alteracoes: e.alteracoes + 1,
+        },
+        true,
+      );
+    }
+
+    case "excluirEtapa": {
+      if (!e.variacao || e.etapa === 0) return e;
+      const quadros = e.quadros.filter((_, i) => i !== e.etapa);
+      const etapa = e.etapa - 1;
+      return marcarSujo(
+        {
+          ...e,
+          quadros,
+          etapa,
+          variacao: { ...e.variacao, ...structuredClone(quadros[etapa]) },
+          selecao: null,
+          historico: semHistoricoDaVariacao(e),
+          alteracoes: e.alteracoes + 1,
+        },
+        true,
+      );
+    }
   }
 }

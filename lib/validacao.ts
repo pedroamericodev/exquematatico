@@ -1,7 +1,7 @@
 // Camada de forma e tipo, equivalente aos modelos Pydantic do MVP: roda antes das regras de
 // negócio de esquemas.ts e produz a mesma mensagem "Payload inválido em '<campo>': <motivo>.".
 import { z } from "zod";
-import { CHAVES, TIMES_ZONA, TIPOS, TIPOS_DESENHO } from "./dominio";
+import { CHAVES, TIMES, TIMES_ZONA, TIPOS, TIPOS_DESENHO } from "./dominio";
 
 export class ErroValidacao extends Error {}
 
@@ -42,6 +42,22 @@ const Anotacao = z.object({
   y: coordenada,
 });
 
+/** Onde um jogador em campo está numa etapa; quem não aparece fica onde estava na anterior. */
+const Posicao = z.object({
+  time: z.enum(TIMES),
+  numero: z.int().min(1).max(99),
+  x: coordenada,
+  y: coordenada,
+});
+
+const Etapa = z.object({
+  bola: Bola,
+  posicoes: z.array(Posicao).default([]),
+  desenhos: z.array(Desenho).default([]),
+  zonas: z.array(Zona).default([]),
+  anotacoes: z.array(Anotacao).default([]),
+});
+
 export const VariacaoIn = z.object({
   chave: z.enum(CHAVES).default("custom"),
   nome: z.string().max(60).nullable().default(null),
@@ -51,6 +67,7 @@ export const VariacaoIn = z.object({
   desenhos: z.array(Desenho).default([]),
   zonas: z.array(Zona).default([]),
   anotacoes: z.array(Anotacao).default([]),
+  etapas: z.array(Etapa).default([]),
 });
 
 export const EsquemaIn = z.object({
@@ -68,6 +85,7 @@ export const ListaQuery = z.object({
 export type VariacaoIn = z.infer<typeof VariacaoIn>;
 export type EsquemaIn = z.infer<typeof EsquemaIn>;
 export type JogadorIn = z.infer<typeof Jogador>;
+export type EtapaIn = z.infer<typeof Etapa>;
 
 const MOTIVOS: Record<string, string> = {
   string: "esperado texto",

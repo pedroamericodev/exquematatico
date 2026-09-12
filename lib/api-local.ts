@@ -40,6 +40,7 @@ export function criarApiLocal(): ApiQuadro {
       desenhos: v.desenhos.map(({ tipo, x1, y1, x2, y2 }) => ({ tipo, x1, y1, x2, y2 })),
       zonas: v.zonas.map(({ time, x, y, largura, altura }) => ({ time, x, y, largura, altura })),
       anotacoes: v.anotacoes.map(({ texto, x, y }) => ({ texto, x, y })),
+      etapas: v.etapas,
     };
   };
 

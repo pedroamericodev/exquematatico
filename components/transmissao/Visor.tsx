@@ -2,24 +2,10 @@
 
 import { useRef } from "react";
 import Marca from "@/components/Marca";
-import Campo, { type AcoesCampo } from "@/components/quadro/Campo";
+import Campo, { SEM_ACOES } from "@/components/quadro/Campo";
 import { estadoInicial, type Variacao } from "@/lib/quadro/estado";
 import { useCanal, useEnviarCursor } from "./canal";
 import Cursores from "./Cursores";
-
-const nada = () => {};
-// Nenhum gesto altera o campo. Mesmo com o código mexido no navegador, gravar exige sessão de conta.
-const SEM_ACOES: AcoesCampo = {
-  pressionarCampo: nada,
-  pressionarFicha: nada,
-  teclaFicha: nada,
-  pressionarBola: nada,
-  teclaBola: nada,
-  pressionarNota: nada,
-  pressionarMarcacao: nada,
-  selecionarPorTecla: nada,
-  pressionarAlca: nada,
-};
 
 /** Exibição de uma transmissão para quem tem o link: só olha, e o cursor aparece para os outros. */
 export default function Visor({ token, ativa }: { token: string; ativa: boolean }) {
@@ -66,7 +52,9 @@ export default function Visor({ token, ativa }: { token: string; ativa: boolean 
                   variacao: { ...cena!.variacao, bola: cena!.variacao.bola ?? { x: 50, y: 50 } } as Variacao,
                 }}
                 campoRef={campoRef}
+                // Nenhum gesto altera o campo; gravar exigiria sessão de conta, que o visitante não tem.
                 acoes={SEM_ACOES}
+                animando={cena!.animando}
                 sobreposicao={<Cursores pessoas={canal.pessoas} cursores={canal.cursores} euId={canal.eu?.id} />}
               />
             </div>

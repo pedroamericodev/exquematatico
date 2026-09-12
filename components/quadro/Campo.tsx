@@ -27,6 +27,20 @@ export type AcoesCampo = {
   pressionarAlca: (ev: Ponteiro, sub: SubArrasto) => void;
 };
 
+const nada = () => {};
+/** Campo só de exibição (reprodução da jogada, transmissão): nenhum gesto altera nada. */
+export const SEM_ACOES: AcoesCampo = {
+  pressionarCampo: nada,
+  pressionarFicha: nada,
+  teclaFicha: nada,
+  pressionarBola: nada,
+  teclaBola: nada,
+  pressionarNota: nada,
+  pressionarMarcacao: nada,
+  selecionarPorTecla: nada,
+  pressionarAlca: nada,
+};
+
 const ESCALA = "105 × 68 m";
 
 function leitura(e: Estado): string {
@@ -246,12 +260,15 @@ export default function Campo({
   campoRef,
   acoes,
   sobreposicao,
+  animando = false,
 }: {
   estado: Estado;
   campoRef: React.RefObject<HTMLDivElement | null>;
   acoes: AcoesCampo;
   /** Camada por cima de tudo, em % do campo (cursores da transmissão). */
   sobreposicao?: React.ReactNode;
+  /** Reprodução da jogada: fichas, bola e notas deslizam até a posição nova. */
+  animando?: boolean;
 }) {
   const [ficha, setFicha] = useState(32);
   const v = e.variacao!;
@@ -272,7 +289,8 @@ export default function Campo({
     "campo" +
     (e.ferramenta !== "select" && e.ferramenta !== "texto" ? " campo-desenhando" : "") +
     (e.ferramenta === "texto" ? " campo-texto" : "") +
-    (e.sujo ? " sujo" : "");
+    (e.sujo ? " sujo" : "") +
+    (animando ? " reproduzindo" : "");
   const bolaArrastando = e.arrasto?.camada === "bola";
 
   return (
