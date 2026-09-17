@@ -3,7 +3,10 @@ import { nomeDaEtapa } from "./Etapas";
 export const VELOCIDADES = [0.5, 1, 2] as const;
 export type Velocidade = (typeof VELOCIDADES)[number];
 
-/** Barra de reprodução da jogada, ancorada na base do campo. Só aparece com duas etapas ou mais. */
+/**
+ * Barra da jogada, ancorada na base do campo. Com uma etapa só não há o que reproduzir, então
+ * ela mostra o caminho de criar a segunda: escondê-la esconderia também como animar.
+ */
 export default function Reproducao({
   total,
   posicao,
@@ -13,6 +16,7 @@ export default function Reproducao({
   aoIr,
   aoReiniciar,
   aoVelocidade,
+  aoNovaEtapa,
 }: {
   total: number;
   /** Etapa mostrada na linha do tempo: a que toca ou a que está em edição. */
@@ -23,8 +27,24 @@ export default function Reproducao({
   aoIr: (indice: number) => void;
   aoReiniciar: () => void;
   aoVelocidade: (v: Velocidade) => void;
+  aoNovaEtapa: () => void;
 }) {
   const proxima = VELOCIDADES[(VELOCIDADES.indexOf(velocidade) + 1) % VELOCIDADES.length];
+
+  if (total < 2) {
+    return (
+      <div className="reproducao reproducao-vazia">
+        <button type="button" className="btn btn-fantasma btn-mini" onClick={aoNovaEtapa}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Animar jogada
+        </button>
+        <span className="reproducao-dica">Crie uma etapa e mova os jogadores para a posição seguinte.</span>
+      </div>
+    );
+  }
+
   return (
     <div className="reproducao" role="group" aria-label="Reprodução da jogada">
       <button

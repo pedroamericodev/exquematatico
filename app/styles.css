@@ -205,6 +205,8 @@ input, button, textarea, select { font: inherit; color: inherit; }
 .ao-vivo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--alerta); box-shadow: 0 0 0 3px var(--alerta-fundo); }
 .visor-titulo { min-width: 0; margin-left: 6px; overflow: hidden; color: var(--chalk-2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .visor .palco { padding: 0; }
+/* Quem assiste não tem barra da jogada: sem isto sobraria a faixa dela vazia sob o campo. */
+.visor .workspace { --faixa: 0px; }
 .visor .campo, .visor .campo * { cursor: default; }
 .cursores { position: absolute; inset: 0; z-index: 90; pointer-events: none; }
 .cursor-remoto { position: absolute; transition: left 60ms linear, top 60ms linear; }
@@ -375,9 +377,8 @@ body.ocupado .btn, body.ocupado .ferramenta { pointer-events: none; opacity: 0.6
   color: var(--chalk-3);
 }
 
-.workspace { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; --faixa: 0px; }
-/* Com a barra de reprodução na tela, --faixa reserva a altura dela na base do workspace. */
-.workspace:has(.reproducao) { --faixa: 42px; }
+/* --faixa reserva na base do workspace a altura da barra da jogada, que está sempre na tela. */
+.workspace { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; --faixa: 42px; }
 
 /* O tamanho do campo é resolvido pelo CSS: inset + margin auto + aspect-ratio
    encolhem e recentram sozinhos, sem medição em JavaScript. A barra de reprodução,
@@ -558,6 +559,9 @@ body.ocupado .btn, body.ocupado .ferramenta { pointer-events: none; opacity: 0.6
 }
 .reproducao-marca { width: 4px; height: 4px; background: var(--line-3); }
 .reproducao-marca-feita { background: var(--chalk-3); }
+/* Uma etapa só: no lugar da linha do tempo, o caminho para criar a segunda. */
+.reproducao-vazia { justify-content: center; gap: 10px; }
+.reproducao-dica { font-size: 11px; color: var(--chalk-3); }
 .reproducao-etapa { flex: 0 0 auto; min-width: 52px; font-family: var(--mono); font-size: 11px; color: var(--chalk-2); text-align: center; }
 
 /* Só na reprodução: no arrasto, a transição deixaria a ficha atrás do ponteiro. */
@@ -1177,7 +1181,7 @@ textarea { height: auto; padding: 8px 10px; line-height: 1.6; resize: vertical; 
   .ferramenta::after { left: 50%; top: auto; bottom: -4px; transform: translateX(-50%); width: 0; height: 2px; }
   .ferramenta-ativa::after { width: 20px; height: 2px; }
   .ferramenta .dica { left: 50%; top: calc(100% + 8px); transform: translateX(-50%); }
-  .workspace { flex: 0 0 auto; width: 100%; aspect-ratio: 111 / 72; }
-  .workspace:has(.reproducao) { aspect-ratio: auto; height: calc((100vw - 24px) * 72 / 111 + 24px + var(--faixa)); }
+  .workspace { flex: 0 0 auto; width: 100%; }
+  .workspace { aspect-ratio: auto; height: calc((100vw - 24px) * 72 / 111 + 24px + var(--faixa)); }
   .inspector { position: fixed; top: 0; bottom: 0; }
 }

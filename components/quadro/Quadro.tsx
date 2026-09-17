@@ -850,18 +850,17 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
                       />
                     )}
                   />
-                  {estado.quadros.length > 1 && (
-                    <Reproducao
-                      total={estado.quadros.length}
-                      posicao={tocando ?? estado.etapa}
-                      tocando={reproducao !== null && !pausado}
-                      velocidade={velocidade}
-                      aoAlternar={alternarReproducao}
-                      aoIr={irNaLinhaDoTempo}
-                      aoReiniciar={() => iniciarReproducao(0)}
-                      aoVelocidade={setVelocidade}
-                    />
-                  )}
+                  <Reproducao
+                    total={estado.quadros.length}
+                    posicao={tocando ?? estado.etapa}
+                    tocando={reproducao !== null && !pausado}
+                    velocidade={velocidade}
+                    aoAlternar={alternarReproducao}
+                    aoIr={irNaLinhaDoTempo}
+                    aoReiniciar={() => iniciarReproducao(0)}
+                    aoVelocidade={setVelocidade}
+                    aoNovaEtapa={() => dispatch({ tipo: "novaEtapa" })}
+                  />
                 </div>
                 <Inspector estado={estado} esquema={esquema} acoes={acoesInspector} />
               </div>
