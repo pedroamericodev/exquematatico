@@ -13,7 +13,8 @@ export const CenaIn = z
   .object({
     plano: z.string().max(80),
     // A variação da etapa na tela: as outras etapas não saem do navegador do dono.
-    variacao: VariacaoIn.omit({ chave: true, etapas: true }),
+    // `situacao` só existe na criação da variação; não é conteúdo do campo.
+    variacao: VariacaoIn.omit({ chave: true, etapas: true, situacao: true }),
     // Reprodução da jogada em curso: o campo de quem assiste anima entre as etapas também.
     animando: z.boolean().default(false),
   })
