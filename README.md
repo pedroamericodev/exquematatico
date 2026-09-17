@@ -14,13 +14,22 @@ ficam nela, no lugar do menu ⋯ do quadro.
 - **Cadastro fechado**: cada conta nasce de um convite de uso único (`/cadastro`).
 - **Free**: usa o quadro inteiro com uma tática por vez, mas nada vai ao servidor. A tática fica
   em memória e se perde ao recarregar a página; Salvar e Duplicar avisam que são da premium.
-- **Premium**: planos salvos e ilimitados. Por enquanto a promoção é feita no banco:
+- **Premium**: planos salvos e ilimitados. A promoção é feita no painel admin ou, sem ele, no banco:
 
   ```sql
   UPDATE usuario SET plano = 'premium' WHERE email = 'alguem@exemplo.com';
   ```
 
   O plano é lido a cada requisição, então a mudança vale sem novo login.
+
+- **Painel admin** (`/admin`, só para contas com papel `owner`; o botão Admin aparece no topo do
+  quadro): gera, lista e revoga convites, com link de cadastro já preenchido
+  (`/cadastro?convite=<código>`); lista as contas e troca o plano; manda o link de redefinição de
+  senha para uma conta (o owner não vê nem define senha de ninguém); exclui conta e planos,
+  confirmando com o email digitado. Conta owner não é excluída pelo painel. Cada ação entra na
+  auditoria, na mesma transação da mudança. Para outra conta, `/admin` responde 404 e
+  `/api/admin/*`, 403. O primeiro owner é marcado pela migration `0004_admin`; outros, no banco:
+  `UPDATE usuario SET papel = 'owner' WHERE email = '...'`.
 
 - **Senha**: logado, o botão Conta troca a senha conferindo a atual. Deslogado, "Esqueci a senha"
   (`/recuperar`) manda um link de uso único, válido por 1 hora, que abre `/redefinir`. O envio é
@@ -129,6 +138,14 @@ Erros sempre vêm como `{"erro": "mensagem"}`, inclusive 404 de rota e 405.
 | GET    | `/api/transmissao/eventos`                  | SSE do dono: presença e cursores; 404        |
 | GET    | `/api/transmissao/{token}/eventos`          | SSE do visitante, sem conta: cena, presença, cursores; 404; 429 lotada |
 | POST   | `/api/transmissao/{token}/cursor`           | 204; 400; 404 sessão ou chave inválida       |
+| GET    | `/api/admin/usuarios`                       | 200 contas com plano, papel e nº de planos; owner |
+| PATCH  | `/api/admin/usuarios/{id}`                  | 204 `{plano}`; 400; 404                      |
+| DELETE | `/api/admin/usuarios/{id}`                  | 204 `{email}` digitado; 400 email errado ou owner; 404 |
+| POST   | `/api/admin/usuarios/{id}/redefinicao`      | 204 link enviado; 404; 502 falha no envio    |
+| GET    | `/api/admin/convites`                       | 200 convites com uso                         |
+| POST   | `/api/admin/convites`                       | 201 `{codigos}` para `{quantidade}` de 1 a 20; 400 |
+| DELETE | `/api/admin/convites/{codigo}`              | 204; 404 inexistente ou já usado             |
+| GET    | `/api/admin/auditoria`                      | 200 últimas 200 ações, a mais recente primeiro |
 
 As rotas de esquema exigem sessão (401 sem ela) e só enxergam os esquemas da própria conta:
 esquema de outra conta responde 404. Rotas que gravam respondem 403 para a conta free. As
@@ -172,8 +189,9 @@ repositório e no app do Coolify.
 2. No serviço `app`, configure o domínio com a porta 3000 e defina na UI `APP_URL` (o mesmo
    domínio, com `https://`), `RESEND_API_KEY` e `EMAIL_REMETENTE`. Sem `APP_URL` o pedido de
    redefinição responde 500, em vez de mandar um link com o domínio errado.
-3. Depois do primeiro deploy, crie a conta premium e convites dentro do container da app
-   (a senha é pedida no terminal):
+3. Depois do primeiro deploy, crie a conta premium dentro do container da app (a senha é pedida
+   no terminal). Convites, planos e contas passam a ser geridos pelo painel `/admin` do owner; os
+   comandos abaixo ficam para quando não houver painel:
 
    ```bash
    docker exec -it <container-da-app> node ferramentas/usuario.mjs voce@exemplo.com --premium

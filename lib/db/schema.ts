@@ -13,7 +13,7 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 
-import { CHAVES, PLANOS, TIMES, TIMES_ZONA, TIPOS, TIPOS_DESENHO } from "../dominio";
+import { CHAVES, PAPEIS, PLANOS, TIMES, TIMES_ZONA, TIPOS, TIPOS_DESENHO } from "../dominio";
 import type { EtapaIn } from "../validacao";
 
 const umDe = (coluna: AnyPgColumn, valores: readonly string[]) =>
@@ -39,9 +39,23 @@ export const usuario = pgTable(
     email: text().notNull().unique("usuario_email_unico"),
     senha_hash: text().notNull(),
     plano: text({ enum: PLANOS }).notNull().default("free"),
+    papel: text({ enum: PAPEIS }).notNull().default("usuario"),
     criado_em: timestamp({ withTimezone: true, precision: 0 }).notNull().defaultNow(),
   },
-  (t) => [check("usuario_plano", umDe(t.plano, PLANOS))],
+  (t) => [check("usuario_plano", umDe(t.plano, PLANOS)), check("usuario_papel", umDe(t.papel, PAPEIS))],
+);
+
+/** Ações do painel admin. Guarda emails, não FKs: o registro sobrevive à conta excluída. */
+export const auditoria = pgTable(
+  "auditoria",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    ator: text().notNull(),
+    acao: text().notNull(),
+    alvo: text().notNull(),
+    criado_em: timestamp({ withTimezone: true, precision: 0 }).notNull().defaultNow(),
+  },
+  (t) => [index("idx_auditoria_criado_em").on(t.criado_em)],
 );
 
 /** Cadastro é fechado: cada conta nasce de um convite de uso único. */

@@ -12,6 +12,7 @@ export const erro = (status: number, mensagem: string) =>
 export const rotaNaoEncontrada = () => erro(404, "Rota não encontrada.");
 export const metodoNaoPermitido = () => erro(405, "Método não permitido nesta rota.");
 export const MENSAGEM_SO_PREMIUM = "Na conta free nada fica salvo. Salvar planos é da conta premium.";
+export const MENSAGEM_SO_OWNER = "Área restrita ao owner.";
 
 /** Equivale ao conversor <int:id> do Flask: fora de \d+, a rota não existe. */
 export function lerId(valor: string): number {
@@ -26,13 +27,14 @@ export async function lerCorpo(req: NextRequest): Promise<unknown> {
 
 type Handler<P> = (req: NextRequest, params: P, usuario: Usuario) => Promise<Response>;
 
-/** `premium`: a rota grava no banco, e a conta free não grava nada. */
-export function rota<P = object>(handler: Handler<P>, opcoes: { premium?: boolean } = {}) {
+/** `premium`: a rota grava no banco, e a conta free não grava nada. `owner`: painel admin. */
+export function rota<P = object>(handler: Handler<P>, opcoes: { premium?: boolean; owner?: boolean } = {}) {
   return async (req: NextRequest, ctx: { params: Promise<P> }) => {
     try {
       const usuario = await usuarioDaSessao(req.cookies.get(COOKIE_SESSAO)?.value);
       if (!usuario) return erro(401, "Sessão expirada. Entre novamente.");
       if (opcoes.premium && usuario.plano !== "premium") return erro(403, MENSAGEM_SO_PREMIUM);
+      if (opcoes.owner && usuario.papel !== "owner") return erro(403, MENSAGEM_SO_OWNER);
       return await handler(req, await ctx.params, usuario);
     } catch (e) {
       if (e instanceof ErroValidacao) return erro(400, e.message);

@@ -84,7 +84,7 @@ export function useTransmissao({
 export function ControleTransmissao({ transmissao: t }: { transmissao: ReturnType<typeof useTransmissao> }) {
   if (!t.ativa) {
     return (
-      <button className="btn" type="button" onClick={t.iniciar} title="Gera um link para assistir ao quadro ao vivo, sem editar">
+      <button className="btn btn-primario" type="button" onClick={t.iniciar} title="Gera um link para assistir ao quadro ao vivo, sem editar">
         Transmitir
       </button>
     );
@@ -95,7 +95,7 @@ export function ControleTransmissao({ transmissao: t }: { transmissao: ReturnTyp
       <span className="ao-vivo" title={t.pessoas.map((p) => p.nome).join(", ") || "Ninguém assistindo ainda"}>
         Ao vivo · {n} {n === 1 ? "pessoa" : "pessoas"}
       </span>
-      <button className="btn" type="button" onClick={t.copiar}>
+      <button className="btn btn-fantasma" type="button" onClick={t.copiar}>
         Copiar link
       </button>
       <button className="btn" type="button" onClick={t.parar}>

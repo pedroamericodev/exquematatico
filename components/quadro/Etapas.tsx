@@ -1,70 +1,59 @@
 import { MAX_ETAPAS } from "@/lib/dominio";
+import Menu, { type ItemMenu } from "./Menu";
 
-/** Barra da jogada: etapas da variação (o início e as seguintes) e a reprodução. */
+export const nomeDaEtapa = (indice: number) => (indice === 0 ? "Início" : `Etapa ${indice}`);
+
+/** Seletor da etapa em edição; criar e excluir etapa ficam no mesmo menu. */
 export default function Etapas({
   total,
   atual,
-  tocando,
+  reproduzindo,
   aoIr,
   aoNova,
   aoExcluir,
-  aoReproduzir,
 }: {
   total: number;
   atual: number;
-  tocando: number | null;
+  reproduzindo: boolean;
   aoIr: (indice: number) => void;
   aoNova: () => void;
   aoExcluir: () => void;
-  aoReproduzir: () => void;
 }) {
-  const reproduzindo = tocando !== null;
+  const itens: ItemMenu[] = Array.from({ length: total }, (_, i) => ({
+    rotulo: nomeDaEtapa(i),
+    ativo: i === atual,
+    aoEscolher: () => aoIr(i),
+  }));
+  itens.push({
+    rotulo: "Nova etapa",
+    extra: `${total}/${MAX_ETAPAS}`,
+    desabilitado: total >= MAX_ETAPAS,
+    aoEscolher: aoNova,
+  });
+  if (atual > 0) itens.push({ rotulo: `Excluir ${nomeDaEtapa(atual).toLowerCase()}`, perigo: true, aoEscolher: aoExcluir });
+
   return (
-    <div className="etapas">
-      <span className="etapas-rotulo">Jogada</span>
-      <div className="etapas-lista" role="tablist" aria-label="Etapas da jogada">
-        {Array.from({ length: total }, (_, i) => (
-          <button
-            key={i}
-            type="button"
-            role="tab"
-            aria-selected={i === atual}
-            className={"etapa" + (reproduzindo ? (i === tocando ? " etapa-tocando" : "") : i === atual ? " etapa-atual" : "")}
-            disabled={reproduzindo}
-            onClick={() => aoIr(i)}
-          >
-            {i === 0 ? "Início" : i}
-          </button>
-        ))}
-        {total < MAX_ETAPAS && (
+    <div className="jogada">
+      <span className="jogada-rotulo">Jogada</span>
+      <Menu
+        itens={itens}
+        gatilho={({ aberto, alternar }) => (
           <button
             type="button"
-            className="etapa etapa-nova"
-            title="Nova etapa depois desta: copia as posições, sem setas, zonas e notas"
-            aria-label="Nova etapa"
+            className={"jogada-seletor" + (aberto ? " jogada-seletor-aberto" : "")}
+            aria-haspopup="menu"
+            aria-expanded={aberto}
             disabled={reproduzindo}
-            onClick={aoNova}
+            onClick={alternar}
           >
-            +
+            <span>{nomeDaEtapa(atual)}</span>
+            {total > 1 && <span className="jogada-total">{atual + 1}/{total}</span>}
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
           </button>
         )}
-      </div>
-      <div className="etapas-acoes">
-        {atual > 0 && !reproduzindo && (
-          <button type="button" className="btn btn-mini" onClick={aoExcluir}>
-            Excluir etapa
-          </button>
-        )}
-        <button
-          type="button"
-          className="btn btn-mini btn-primario"
-          disabled={total < 2}
-          title={total < 2 ? "Adicione uma etapa para reproduzir a jogada" : undefined}
-          onClick={aoReproduzir}
-        >
-          {reproduzindo ? "Parar" : "Reproduzir"}
-        </button>
-      </div>
+      />
     </div>
   );
 }

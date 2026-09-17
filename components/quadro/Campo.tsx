@@ -290,7 +290,8 @@ export default function Campo({
     (e.ferramenta !== "select" && e.ferramenta !== "texto" ? " campo-desenhando" : "") +
     (e.ferramenta === "texto" ? " campo-texto" : "") +
     (e.sujo ? " sujo" : "") +
-    (animando ? " reproduzindo" : "");
+    (animando ? " reproduzindo" : "") +
+    (acoes === SEM_ACOES ? " campo-travado" : "");
   const bolaArrastando = e.arrasto?.camada === "bola";
 
   return (
@@ -337,7 +338,7 @@ export default function Campo({
         <Alcas e={e} acoes={acoes} />
       </svg>
 
-      <div className="leitura">{leitura(e)}</div>
+      <div className="leitura" aria-live="off">{leitura(e)}</div>
       <div className="borda-suja"></div>
 
       {TIMES.map((time) =>

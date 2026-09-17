@@ -3,18 +3,20 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { db, type Transacao } from "./db";
 import { convite, esquema, redefinicao, usuario } from "./db/schema";
+import { enviarEmail } from "./email";
 import { ErroValidacao } from "./regras";
 import { gerarHashSenha, lerSessao, senhaConfere } from "./sessao";
 
 export type Plano = (typeof usuario.$inferSelect)["plano"];
-export type Usuario = { id: number; email: string; plano: Plano };
+export type Papel = (typeof usuario.$inferSelect)["papel"];
+export type Usuario = { id: number; email: string; plano: Plano; papel: Papel };
 
 export class EmailEmUso extends Error {}
 export class ConviteInvalido extends ErroValidacao {}
 
 const SENHA_MIN = 8;
 const SENHA_MAX = 200;
-const COLUNAS = { id: true, email: true, plano: true } as const;
+const COLUNAS = { id: true, email: true, plano: true, papel: true } as const;
 
 export const normalizarEmail = (email: string) => email.trim().toLowerCase();
 
@@ -28,7 +30,7 @@ export async function usuarioDaSessao(token: string | undefined): Promise<Usuari
 export async function autenticar(email: string, senha: string): Promise<Usuario | null> {
   const linha = await db.query.usuario.findFirst({ where: eq(usuario.email, normalizarEmail(email)) });
   if (!(await senhaConfere(senha, linha?.senha_hash ?? null)) || !linha) return null;
-  return { id: linha.id, email: linha.email, plano: linha.plano };
+  return { id: linha.id, email: linha.email, plano: linha.plano, papel: linha.papel };
 }
 
 function validarCredenciais(email: string, senha: string): string {
@@ -47,7 +49,7 @@ async function inserirUsuario(tx: Transacao, email: string, senha: string, plano
     .insert(usuario)
     .values({ email, senha_hash: await gerarHashSenha(senha), plano })
     .onConflictDoNothing({ target: usuario.email })
-    .returning({ id: usuario.id, email: usuario.email, plano: usuario.plano });
+    .returning({ id: usuario.id, email: usuario.email, plano: usuario.plano, papel: usuario.papel });
   if (!criado) throw new EmailEmUso("Já existe uma conta com este email.");
   return criado;
 }
@@ -112,6 +114,19 @@ export async function criarRedefinicao(email: string): Promise<{ usuario: Usuari
   return { usuario: dono, token };
 }
 
+/** Cria a redefinição e manda o link por email. False se não há conta com o email. */
+export async function mandarLinkDeRedefinicao(email: string, enderecoDaApp: string): Promise<boolean> {
+  const pedido = await criarRedefinicao(email);
+  if (!pedido) return false;
+  const link = `${enderecoDaApp}/redefinir?token=${pedido.token}`;
+  await enviarEmail(
+    pedido.usuario.email,
+    "Redefinir a senha do ExquemaTatico",
+    `Para escolher uma senha nova, abra o link abaixo. Ele vale por 1 hora e só pode ser usado uma vez.\n\n${link}\n\nSe você não pediu a troca, ignore este email: a senha atual continua valendo.`,
+  );
+  return true;
+}
+
 /** Troca a senha pelo token do email, de uso único. Senha recusada mantém o link valendo. */
 export async function redefinirSenha(token: string, nova: string): Promise<void> {
   return db.transaction(async (tx) => {
@@ -133,9 +148,10 @@ export async function redefinirSenha(token: string, nova: string): Promise<void>
 // Sem 0/O e 1/I: o código é digitado a partir de uma mensagem.
 const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-export async function criarConvite(): Promise<string> {
+/** `executor`: a transação de quem chama, para o convite e o registro dele entrarem juntos. */
+export async function criarConvite(executor: Pick<Transacao, "insert"> = db): Promise<string> {
   const codigo = Array.from(randomBytes(10), (b) => ALFABETO[b % ALFABETO.length]).join("");
-  await db.insert(convite).values({ codigo });
+  await executor.insert(convite).values({ codigo });
   return codigo;
 }
 

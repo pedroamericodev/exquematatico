@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Marca from "./Marca";
 
-export default function FormAcesso({ modo }: { modo: "login" | "cadastro" }) {
+export default function FormAcesso({ modo, convite }: { modo: "login" | "cadastro"; convite?: string }) {
   const router = useRouter();
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -44,12 +44,20 @@ export default function FormAcesso({ modo }: { modo: "login" | "cadastro" }) {
           {cadastro && (
             <label>
               <span className="rotulo">Código do convite</span>
-              <input name="convite" type="text" autoComplete="off" required autoFocus className="login-convite" />
+              <input
+                name="convite"
+                type="text"
+                autoComplete="off"
+                required
+                autoFocus={!convite}
+                defaultValue={convite}
+                className="login-convite"
+              />
             </label>
           )}
           <label>
             <span className="rotulo">Email</span>
-            <input name="email" type="email" autoComplete="email" required autoFocus={!cadastro} />
+            <input name="email" type="email" autoComplete="email" required autoFocus={!cadastro || Boolean(convite)} />
           </label>
           <label>
             <span className="rotulo">Senha</span>

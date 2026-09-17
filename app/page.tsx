@@ -7,5 +7,5 @@ import { usuarioDaSessao } from "@/lib/usuarios";
 export default async function Home() {
   const usuario = await usuarioDaSessao((await cookies()).get(COOKIE_SESSAO)?.value);
   if (!usuario) redirect("/login");
-  return <Quadro plano={usuario.plano} email={usuario.email} />;
+  return <Quadro plano={usuario.plano} papel={usuario.papel} email={usuario.email} />;
 }

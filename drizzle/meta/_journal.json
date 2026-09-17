@@ -29,6 +29,13 @@
       "when": 1789252070590,
       "tag": "0003_etapas",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1789253493792,
+      "tag": "0004_admin",
+      "breakpoints": true
     }
   ]
 }

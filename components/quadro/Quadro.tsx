@@ -24,15 +24,17 @@ import Marca from "../Marca";
 import Cabecalho from "./Cabecalho";
 import Campo, { SEM_ACOES, type AcoesCampo } from "./Campo";
 import { DialogoConta, DialogoEsquema, DialogoVariacao, type DadosEsquema } from "./Dialogos";
-import Etapas from "./Etapas";
 import Inspector, { type AcoesInspector } from "./Inspector";
 import Lateral, { type AcaoPlano } from "./Lateral";
+import Menu from "./Menu";
 import Rail from "./Rail";
+import Reproducao, { type Velocidade } from "./Reproducao";
 import { ControleTransmissao, useTransmissao } from "./Transmissao";
 
 const ATALHOS: Record<string, Ferramenta> = { v: "select", b: "bola", m: "mov", p: "passe", z: "zona", t: "texto" };
-// Cada etapa fica na tela por PASSO_MS; o deslize (styles.css) leva 0,9 s dele.
+// A 1×, cada etapa fica na tela por PASSO_MS e o deslize (--deslize, styles.css) leva 0,9 s dele.
 const PASSO_MS = 1300;
+const DESLIZE_MS = 900;
 const PAUSA_FINAL_MS = 1000;
 
 type Foco = { esquemaId: number | null; variacaoId: number | null };
@@ -56,7 +58,7 @@ function deslocamento(ev: React.KeyboardEvent | KeyboardEvent) {
 const mensagemDe = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 // Conta free: o quadro roda sobre uma API local em memória e nada vai ao servidor.
-export default function Quadro({ plano, email }: { plano: "free" | "premium"; email: string }) {
+export default function Quadro({ plano, papel, email }: { plano: "free" | "premium"; papel: "usuario" | "owner"; email: string }) {
   const router = useRouter();
   const [api] = useState(() => (plano === "premium" ? apiRemota : criarApiLocal()));
   const [estado, dispatch] = useReducer(reducer, estadoInicial);
@@ -72,6 +74,8 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
   const [dialogoConta, setDialogoConta] = useState({ aberto: false, erro: "" });
   /** Etapa tocando na reprodução da jogada; null fora dela. */
   const [reproducao, setReproducao] = useState<number | null>(null);
+  const [pausado, setPausado] = useState(false);
+  const [velocidade, setVelocidade] = useState<Velocidade>(1);
 
   // Listeners da window leem o estado por aqui; o layout effect roda antes do próximo evento.
   useLayoutEffect(() => {
@@ -437,23 +441,31 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
   /* ---------- jogada ---------- */
 
   useEffect(() => {
-    if (reproducao === null) return;
+    if (reproducao === null || pausado) return;
     const ultima = estado.quadros.length - 1;
     const timer = setTimeout(
       () => setReproducao(reproducao < ultima ? reproducao + 1 : null),
-      reproducao < ultima ? PASSO_MS : PAUSA_FINAL_MS,
+      (reproducao < ultima ? PASSO_MS : PAUSA_FINAL_MS) / velocidade,
     );
     return () => clearTimeout(timer);
-  }, [reproducao, estado.quadros.length]);
+  }, [reproducao, pausado, velocidade, estado.quadros.length]);
 
-  function reproduzir() {
-    if (reproducao !== null) {
-      setReproducao(null);
-      return;
-    }
+  function iniciarReproducao(etapa: number) {
     // Sem seleção nem desenho pela metade: o que tocar é só a jogada.
     dispatch({ tipo: "cancelar" });
-    setReproducao(0);
+    setPausado(false);
+    setReproducao(etapa);
+  }
+
+  function alternarReproducao() {
+    if (reproducao === null) iniciarReproducao(0);
+    else setPausado((p) => !p);
+  }
+
+  /** Linha do tempo: tocando, salta para a etapa; parado, troca a etapa em edição. */
+  function irNaLinhaDoTempo(indice: number) {
+    if (reproducao !== null) setReproducao(indice);
+    else dispatch({ tipo: "irParaEtapa", indice });
   }
 
   function excluirEtapa() {
@@ -501,6 +513,13 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
     mostrarAba: (aba) => dispatch({ tipo: "definir", valores: { aba } }),
     fechar: () => dispatch({ tipo: "definir", valores: { inspectorAberto: false, inspectorFixado: false } }),
   };
+
+  /** Botões do cabeçalho: abrem o drawer na aba pedida ou fecham se ela já está à vista. */
+  function alternarAba(aba: Estado["aba"]) {
+    const visivel = estado.inspectorAberto && (estado.selecao || estado.inspectorFixado);
+    if (visivel && estado.aba === aba) acoesInspector.fechar();
+    else acoesInspector.abrir(aba);
+  }
 
   /* ---------- eventos globais ---------- */
 
@@ -605,12 +624,33 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
             </span>
           )}
           {plano === "premium" && <ControleTransmissao transmissao={transmissao} />}
-          <button className="btn" type="button" onClick={() => setDialogoConta({ aberto: true, erro: "" })}>
-            Conta
-          </button>
-          <button className="btn" type="button" onClick={sair}>
-            Sair
-          </button>
+          <Menu
+            borda="direita"
+            cabecalho={
+              <>
+                <span className="menu-email">{email}</span>
+                <span className="menu-plano">plano {plano}</span>
+              </>
+            }
+            itens={[
+              { rotulo: "Conta", aoEscolher: () => setDialogoConta({ aberto: true, erro: "" }) },
+              ...(papel === "owner" ? [{ rotulo: "Administração", aoEscolher: () => router.push("/admin") }] : []),
+              { rotulo: "Sair", aoEscolher: sair },
+            ]}
+            gatilho={({ aberto, alternar }) => (
+              <button
+                className={"conta-btn" + (aberto ? " conta-btn-aberto" : "")}
+                type="button"
+                title={email}
+                aria-label="Conta"
+                aria-haspopup="menu"
+                aria-expanded={aberto}
+                onClick={alternar}
+              >
+                {email.slice(0, 1).toUpperCase()}
+              </button>
+            )}
+          />
         </div>
       </header>
 
@@ -631,20 +671,16 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
               <Cabecalho
                 estado={estado}
                 esquema={esquema}
+                reproduzindo={reproducao !== null}
                 aoSalvar={salvarVariacao}
-              />
-              <Etapas
-                total={estado.quadros.length}
-                atual={estado.etapa}
-                tocando={tocando}
-                aoIr={(indice) => dispatch({ tipo: "irParaEtapa", indice })}
-                aoNova={() => dispatch({ tipo: "novaEtapa" })}
-                aoExcluir={excluirEtapa}
-                aoReproduzir={reproduzir}
+                aoIrEtapa={(indice) => dispatch({ tipo: "irParaEtapa", indice })}
+                aoNovaEtapa={() => dispatch({ tipo: "novaEtapa" })}
+                aoExcluirEtapa={excluirEtapa}
+                aoAba={alternarAba}
               />
               <div className="board-corpo">
                 <Rail ativa={estado.ferramenta} aoTrocar={(id) => dispatch({ tipo: "ferramenta", id })} />
-                <div className="workspace">
+                <div className="workspace" style={{ "--deslize": DESLIZE_MS / velocidade + "ms" } as React.CSSProperties}>
                   <Campo
                     estado={exibido}
                     campoRef={campoRef}
@@ -652,8 +688,20 @@ export default function Quadro({ plano, email }: { plano: "free" | "premium"; em
                     sobreposicao={transmissao.sobreposicao}
                     animando={animando}
                   />
+                  {estado.quadros.length > 1 && (
+                    <Reproducao
+                      total={estado.quadros.length}
+                      posicao={tocando ?? estado.etapa}
+                      tocando={reproducao !== null && !pausado}
+                      velocidade={velocidade}
+                      aoAlternar={alternarReproducao}
+                      aoIr={irNaLinhaDoTempo}
+                      aoReiniciar={() => iniciarReproducao(0)}
+                      aoVelocidade={setVelocidade}
+                    />
+                  )}
                 </div>
-                <Inspector estado={estado} acoes={acoesInspector} />
+                <Inspector estado={estado} esquema={esquema} acoes={acoesInspector} />
               </div>
             </div>
           ) : (

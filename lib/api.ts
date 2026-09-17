@@ -1,4 +1,5 @@
 // Todas as chamadas fetch do front. Mesma origem: a API é servida pelo próprio Next.
+import type { ContaAdmin, ConviteAdmin, RegistroAuditoria } from "./admin";
 import type { Esquema } from "./esquemas";
 
 const API_BASE_URL = "/api";
@@ -53,6 +54,20 @@ export const apiTransmissao = {
   iniciar: () => requisitar<{ token: string }>("/transmissao", { method: "POST" }),
   publicar: (cena: unknown) => requisitar<null>("/transmissao", comJson("PUT", cena)),
   encerrar: () => requisitar<null>("/transmissao", { method: "DELETE" }),
+};
+
+/** Painel admin, só owner. */
+export const apiAdmin = {
+  usuarios: () => requisitar<ContaAdmin[]>("/admin/usuarios"),
+  definirPlano: (id: number, plano: string) => requisitar<null>(`/admin/usuarios/${id}`, comJson("PATCH", { plano })),
+  excluirUsuario: (id: number, email: string) => requisitar<null>(`/admin/usuarios/${id}`, comJson("DELETE", { email })),
+  enviarRedefinicao: (id: number) => requisitar<null>(`/admin/usuarios/${id}/redefinicao`, { method: "POST" }),
+  convites: () => requisitar<ConviteAdmin[]>("/admin/convites"),
+  gerarConvites: (quantidade: number) =>
+    requisitar<{ codigos: string[] }>("/admin/convites", comJson("POST", { quantidade })),
+  revogarConvite: (codigo: string) =>
+    requisitar<null>(`/admin/convites/${encodeURIComponent(codigo)}`, { method: "DELETE" }),
+  auditoria: () => requisitar<RegistroAuditoria[]>("/admin/auditoria"),
 };
 
 /** O que o quadro usa da API; a conta free recebe uma implementação local (api-local.ts). */

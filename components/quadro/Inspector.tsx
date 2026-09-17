@@ -1,6 +1,11 @@
 import { useEffect, useRef } from "react";
 import { corDoTime } from "@/lib/campo";
+import type { Esquema } from "@/lib/esquemas";
 import { ehMarcacao, TIMES, type Estado, type Time, type Variacao } from "@/lib/quadro/estado";
+import { nomeDaEtapa } from "./Etapas";
+import { ROTULO_TIPO } from "./rotulos";
+
+const DIMENSAO_CAMPO = "105 × 68 m";
 
 export type AcoesInspector = {
   alterar: (mutar: (v: Variacao) => Partial<Estado> | void) => void;
@@ -162,7 +167,7 @@ function PainelMarcacao({ e, acoes }: { e: Estado; acoes: AcoesInspector }) {
     const z = v.zonas[s.indice];
     meta = `x ${z.x.toFixed(1)}   y ${z.y.toFixed(1)}\n` + `l ${z.largura.toFixed(1)}   a ${z.altura.toFixed(1)}`;
     extra = (
-      <div style={{ marginTop: "13px" }}>
+      <div className="bloco">
         <span className="rotulo">Atribuição</span>
         <div className="segmento">
           {(
@@ -193,7 +198,7 @@ function PainelMarcacao({ e, acoes }: { e: Estado; acoes: AcoesInspector }) {
     const a = v.anotacoes[s.indice];
     meta = `x ${a.x.toFixed(1)}   y ${a.y.toFixed(1)}`;
     extra = (
-      <label style={{ display: "block", marginTop: "13px" }}>
+      <label className="bloco">
         <span className="rotulo">Texto</span>
         <Entrada
           type="text"
@@ -218,12 +223,7 @@ function PainelMarcacao({ e, acoes }: { e: Estado; acoes: AcoesInspector }) {
     <div className="painel">
       <div className="meta-mono">{meta}</div>
       {extra}
-      <button
-        type="button"
-        className="btn btn-mini"
-        style={{ width: "100%", marginTop: "13px" }}
-        onClick={acoes.removerMarcacao}
-      >
+      <button type="button" className="btn btn-mini btn-perigo bloco btn-cheio" onClick={acoes.removerMarcacao}>
         Excluir marcação
       </button>
     </div>
@@ -236,8 +236,7 @@ function PainelBola({ v, acoes }: { v: Variacao; acoes: AcoesInspector }) {
       <div className="meta-mono">{`x ${v.bola.x.toFixed(1)}   y ${v.bola.y.toFixed(1)}`}</div>
       <button
         type="button"
-        className="btn btn-mini"
-        style={{ width: "100%", marginTop: "13px" }}
+        className="btn btn-mini bloco btn-cheio"
         onClick={() =>
           acoes.alterar((c) => {
             c.bola = { x: 50, y: 50 };
@@ -256,46 +255,100 @@ function PainelBanco({ e, acoes }: { e: Estado; acoes: AcoesInspector }) {
     <div>
       {TIMES.map((time) => {
         const reservas = v[time].map((jogador, indice) => ({ jogador, indice })).filter((r) => !r.jogador.em_campo);
+        const n = reservas.length;
         return (
-          <div key={time} className="banco-time">
-            <div className="banco-cabecalho">
+          <section key={time} className="secao">
+            <header className="secao-cabecalho">
               <span className={`banco-marca banco-marca-${time}`}></span>
-              <span className="banco-titulo">{time === "casa" ? "Casa" : "Adversário"}</span>
-              <span className="contagem">{reservas.length}</span>
-            </div>
-            <div className="banco-lista">
-              {reservas.length === 0 && <div className="banco-vazio">Banco vazio.</div>}
-              {reservas.map(({ jogador, indice }) => (
-                <button
-                  key={indice}
-                  type="button"
-                  className={
-                    "banco-item" + (e.selecao?.camada === time && e.selecao.indice === indice ? " banco-item-ativo" : "")
-                  }
-                  onClick={() => acoes.selecionar(time, indice)}
-                >
-                  <span className={`banco-disco banco-disco-${time}`}>{jogador.numero}</span>
-                  <span className="banco-papel">{jogador.papel}</span>
-                </button>
-              ))}
-              <button type="button" className="link-acao" onClick={() => acoes.adicionarJogador(time)}>
-                Adicionar jogador
-              </button>
-            </div>
-          </div>
+              <h3 className="secao-titulo">{time === "casa" ? "Casa" : "Adversário"}</h3>
+              <span className="secao-meta">
+                {n} {n === 1 ? "jogador" : "jogadores"}
+              </span>
+            </header>
+            {n === 0 ? (
+              <p className="secao-vazia">Nenhum jogador no banco.</p>
+            ) : (
+              <div className="banco-lista">
+                {reservas.map(({ jogador, indice }) => (
+                  <button
+                    key={indice}
+                    type="button"
+                    className={
+                      "banco-item" + (e.selecao?.camada === time && e.selecao.indice === indice ? " banco-item-ativo" : "")
+                    }
+                    onClick={() => acoes.selecionar(time, indice)}
+                  >
+                    <span className={`banco-disco banco-disco-${time}`}>{jogador.numero}</span>
+                    <span className="banco-papel">{jogador.papel}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <button type="button" className="btn btn-fantasma btn-mini secao-acao" onClick={() => acoes.adicionarJogador(time)}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Adicionar jogador
+            </button>
+          </section>
         );
       })}
     </div>
   );
 }
 
-function Corpo({ e, acoes }: { e: Estado; acoes: AcoesInspector }) {
+/** Sem seleção, o Contexto descreve o plano e a etapa em edição. */
+function PainelPlano({ e, esquema }: { e: Estado; esquema: Esquema }) {
+  const v = e.variacao!;
+  const emCampo = (time: Time) => v[time].filter((j) => j.em_campo).length;
+  const linhas: [string, string][] = [
+    ["Campo", DIMENSAO_CAMPO],
+    ["Formação", esquema.formacao],
+    ["Tipo", ROTULO_TIPO[esquema.tipo] || esquema.tipo],
+    ["Variação", v.nome],
+    ["Etapa", `${nomeDaEtapa(e.etapa)} · ${e.etapa + 1}/${e.quadros.length}`],
+    ["Em campo", `${emCampo("casa")} × ${emCampo("visitante")}`],
+  ];
+  return (
+    <div>
+      <section className="secao">
+        <header className="secao-cabecalho">
+          <h3 className="secao-titulo">Plano</h3>
+        </header>
+        <dl className="propriedades">
+          {linhas.map(([rotulo, valor]) => (
+            <div key={rotulo} className="propriedade">
+              <dt>{rotulo}</dt>
+              <dd>{valor}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section className="secao">
+        <header className="secao-cabecalho">
+          <h3 className="secao-titulo">Observações</h3>
+        </header>
+        {esquema.anotacoes?.trim() ? (
+          <p className="secao-texto">{esquema.anotacoes}</p>
+        ) : (
+          <p className="secao-vazia">Sem observações. Edite o plano para anotar.</p>
+        )}
+      </section>
+      <section className="secao">
+        <header className="secao-cabecalho">
+          <h3 className="secao-titulo">Seleção</h3>
+        </header>
+        <p className="secao-vazia">Nada selecionado. Toque num jogador, na bola ou numa marcação do campo.</p>
+      </section>
+    </div>
+  );
+}
+
+function Corpo({ e, esquema, acoes }: { e: Estado; esquema: Esquema; acoes: AcoesInspector }) {
   if (e.aba === "banco") return <PainelBanco e={e} acoes={acoes} />;
   const s = e.selecao;
   const v = e.variacao!;
-  if (!s) {
-    return <p className="estado">Nada selecionado. Toque num jogador, na bola ou numa marcação do campo.</p>;
-  }
+  if (!s) return <PainelPlano e={e} esquema={esquema} />;
   if (s.camada === "casa" || s.camada === "visitante") {
     return <PainelJogador v={v} time={s.camada} indice={s.indice} acoes={acoes} />;
   }
@@ -303,52 +356,41 @@ function Corpo({ e, acoes }: { e: Estado; acoes: AcoesInspector }) {
   return ehMarcacao(s.camada) ? <PainelMarcacao e={e} acoes={acoes} /> : null;
 }
 
-export default function Inspector({ estado: e, acoes }: { estado: Estado; acoes: AcoesInspector }) {
+/** Drawer sobreposto ao campo, aberto pelo cabeçalho ou por uma seleção: o campo não muda de tamanho. */
+export default function Inspector({ estado: e, esquema, acoes }: { estado: Estado; esquema: Esquema; acoes: AcoesInspector }) {
   const aberto = e.inspectorAberto && (e.selecao || e.inspectorFixado);
   const rotulo = rotuloContexto(e);
   return (
-    <>
-      <div className="calha">
-        <button type="button" aria-label="Abrir inspector" onClick={() => acoes.abrir("contexto")}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-            <path d="M4 20v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1" />
-            <circle cx="12" cy="7.5" r="3.6" />
-          </svg>
+    <aside className={"inspector" + (aberto ? " inspector-aberto" : "")} aria-hidden={!aberto}>
+      <div className="inspector-abas" role="tablist">
+        <button
+          className={"aba" + (e.aba === "contexto" ? " aba-ativa" : "")}
+          type="button"
+          role="tab"
+          aria-selected={e.aba === "contexto"}
+          onClick={() => acoes.mostrarAba("contexto")}
+        >
+          <span className="aba-ponto" style={{ background: rotulo.cor }}></span>
+          <span>{rotulo.texto}</span>
         </button>
-        <button type="button" aria-label="Abrir banco" onClick={() => acoes.abrir("banco")}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-            <path d="M4 7h16M4 12h16M4 17h10" />
+        <button
+          className={"aba" + (e.aba === "banco" ? " aba-ativa" : "")}
+          type="button"
+          role="tab"
+          aria-selected={e.aba === "banco"}
+          onClick={() => acoes.abrir("banco")}
+        >
+          Banco
+        </button>
+        <button className="inspector-fechar" type="button" aria-label="Fechar painel" onClick={acoes.fechar}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
       </div>
-
-      <aside className={"inspector" + (aberto ? " inspector-aberto" : "")}>
-        <div className="inspector-abas">
-          <button
-            className={"aba" + (e.aba === "contexto" ? " aba-ativa" : "")}
-            type="button"
-            onClick={() => acoes.mostrarAba("contexto")}
-          >
-            <span className="aba-ponto" style={{ background: rotulo.cor }}></span>
-            <span>{rotulo.texto}</span>
-          </button>
-          <button
-            className={"aba" + (e.aba === "banco" ? " aba-ativa" : "")}
-            type="button"
-            onClick={() => acoes.abrir("banco")}
-          >
-            Banco
-          </button>
-          <button className="inspector-fechar" type="button" aria-label="Recolher inspector" onClick={acoes.fechar}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-              <path d="M9 6l6 6-6 6" />
-            </svg>
-          </button>
-        </div>
-        <div className="inspector-corpo">
-          <Corpo e={e} acoes={acoes} />
-        </div>
-      </aside>
-    </>
+      <div className="inspector-corpo">
+        <Corpo e={e} esquema={esquema} acoes={acoes} />
+      </div>
+    </aside>
   );
 }

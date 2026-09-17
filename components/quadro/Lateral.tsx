@@ -1,5 +1,6 @@
 import type { Esquema } from "@/lib/esquemas";
 import type { Estado } from "@/lib/quadro/estado";
+import Menu from "./Menu";
 import { FILTROS, GLIFO_TIPO, ROTULO_TIPO } from "./rotulos";
 
 export type AcaoPlano = "recarregar" | "editar" | "duplicar" | "excluir";
@@ -27,8 +28,7 @@ const ICONES = {
   novo: "M12 5v14M5 12h14",
   editar: "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4",
   duplicar: "M8 8h11v11H8zM5 16V5h11",
-  recarregar: "M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6",
-  excluir: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
+  mais: "M5 12h.01M12 12h.01M19 12h.01",
 };
 
 export default function Lateral({
@@ -81,9 +81,8 @@ export default function Lateral({
       <div className="lateral-topo">
         <span className="lateral-titulo">Planos táticos</span>
         <span className="contagem">{esquemas.length}</span>
-        <button type="button" className="lateral-novo" onClick={aoNovoPlano}>
+        <button type="button" className="btn btn-fantasma btn-icone btn-mini" title="Novo plano" aria-label="Novo plano" onClick={aoNovoPlano}>
           <Icone d={ICONES.novo} />
-          Novo plano
         </button>
       </div>
       <div className="filtros">
@@ -138,40 +137,43 @@ export default function Lateral({
                 {aberto && (
                   <>
                     <div className="item-acoes">
-                      <button type="button" className="acao" onClick={() => aoAcaoPlano("editar")}>
+                      <button type="button" className="btn btn-fantasma btn-mini" onClick={() => aoAcaoPlano("editar")}>
                         <Icone d={ICONES.editar} />
                         Editar
                       </button>
-                      <button type="button" className="acao" onClick={() => aoAcaoPlano("duplicar")}>
+                      <button type="button" className="btn btn-fantasma btn-mini" onClick={() => aoAcaoPlano("duplicar")}>
                         <Icone d={ICONES.duplicar} />
                         Duplicar
                       </button>
-                      <button
-                        type="button"
-                        className="acao acao-icone acao-afastada"
-                        title="Recarregar salvo"
-                        aria-label="Recarregar salvo"
-                        onClick={() => aoAcaoPlano("recarregar")}
-                      >
-                        <Icone d={ICONES.recarregar} />
-                      </button>
-                      <button
-                        type="button"
-                        className="acao acao-icone acao-perigo"
-                        title="Excluir plano"
-                        aria-label="Excluir plano"
-                        onClick={() => aoAcaoPlano("excluir")}
-                      >
-                        <Icone d={ICONES.excluir} />
-                      </button>
+                      <Menu
+                        className="item-mais"
+                        borda="direita"
+                        itens={[
+                          { rotulo: "Recarregar salvo", aoEscolher: () => aoAcaoPlano("recarregar") },
+                          { rotulo: "Excluir plano", perigo: true, aoEscolher: () => aoAcaoPlano("excluir") },
+                        ]}
+                        gatilho={({ aberto, alternar }) => (
+                          <button
+                            type="button"
+                            className={"btn btn-fantasma btn-icone btn-mini" + (aberto ? " btn-ligado" : "")}
+                            title="Mais ações"
+                            aria-label="Mais ações do plano"
+                            aria-haspopup="menu"
+                            aria-expanded={aberto}
+                            onClick={alternar}
+                          >
+                            <Icone d={ICONES.mais} />
+                          </button>
+                        )}
+                      />
                     </div>
                     <div className="variacoes">
                       {fixas.map((v) => linhaVariacao(esquema, v))}
                       {personalizadas.length > 0 && (
                         <div className="variacoes-custom">{personalizadas.map((v) => linhaVariacao(esquema, v))}</div>
                       )}
-                      <button type="button" className="link-acao" onClick={aoNovaVariacao}>
-                        Nova variação
+                      <button type="button" className="variacao variacao-nova" onClick={aoNovaVariacao}>
+                        <span className="variacao-nome">Nova variação</span>
                       </button>
                     </div>
                   </>

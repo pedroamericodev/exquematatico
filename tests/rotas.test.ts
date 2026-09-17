@@ -30,8 +30,13 @@ function urlDoBancoDeTeste(): URL {
 
 const urlTeste = urlDoBancoDeTeste();
 const SENHA = randomBytes(12).toString("hex");
-const CONTAS = { premium: "premium@teste.local", outra: "outra@teste.local", free: "free@teste.local" };
-const cookies: Record<keyof typeof CONTAS, string> = { premium: "", outra: "", free: "" };
+const CONTAS = {
+  premium: "premium@teste.local",
+  outra: "outra@teste.local",
+  free: "free@teste.local",
+  owner: "owner@teste.local",
+};
+const cookies: Record<keyof typeof CONTAS, string> = { premium: "", outra: "", free: "", owner: "" };
 let servidor: ChildProcess;
 let sql: postgres.Sql;
 let cookie = "";
@@ -133,10 +138,11 @@ before(async () => {
   await esperarServidor();
 
   sql = postgres(urlTeste.toString(), { max: 1, onnotice: () => {} });
-  await sql`TRUNCATE usuario, convite RESTART IDENTITY CASCADE`;
+  await sql`TRUNCATE usuario, convite, auditoria RESTART IDENTITY CASCADE`;
   const hash = await gerarHashSenha(SENHA);
-  await sql`INSERT INTO usuario (email, senha_hash, plano) VALUES
-    (${CONTAS.premium}, ${hash}, 'premium'), (${CONTAS.outra}, ${hash}, 'premium'), (${CONTAS.free}, ${hash}, 'free')`;
+  await sql`INSERT INTO usuario (email, senha_hash, plano, papel) VALUES
+    (${CONTAS.premium}, ${hash}, 'premium', 'usuario'), (${CONTAS.outra}, ${hash}, 'premium', 'usuario'),
+    (${CONTAS.free}, ${hash}, 'free', 'usuario'), (${CONTAS.owner}, ${hash}, 'premium', 'owner')`;
   for (const conta of Object.keys(CONTAS) as (keyof typeof CONTAS)[]) {
     const r = await login(CONTAS[conta], SENHA);
     assert.equal(r.status, 204);
@@ -796,5 +802,89 @@ describe("transmissão ao vivo", () => {
     const encerrada = await req("GET", "/v/inventado", undefined, null);
     assert.equal(encerrada.status, 200);
     assert.match(encerrada.texto, /Transmissão encerrada/);
+  });
+});
+
+describe("painel admin", () => {
+  const comoOwner = <T = Corpo>(metodo: string, caminho: string, corpo?: unknown) =>
+    req<T>(metodo, caminho, corpo, cookies.owner);
+
+  async function contaAvulsa(): Promise<{ id: number; email: string }> {
+    const email = `admin-${randomBytes(4).toString("hex")}@teste.local`;
+    const [{ id }] = await sql`INSERT INTO usuario (email, senha_hash) VALUES (${email}, ${await gerarHashSenha(SENHA)}) RETURNING id`;
+    return { id, email };
+  }
+
+  test("só o owner entra: 401 sem sessão, 403 para as outras contas, página some", async () => {
+    assert.equal((await req("GET", "/api/admin/usuarios", undefined, null)).status, 401);
+    for (const sessao of [cookies.premium, cookies.free]) {
+      assert.equal((await req("GET", "/api/admin/usuarios", undefined, sessao)).status, 403);
+      assert.equal((await req("POST", "/api/admin/convites", { quantidade: 1 }, sessao)).status, 403);
+      assert.equal((await req("GET", "/api/admin/auditoria", undefined, sessao)).status, 403);
+    }
+    assert.equal((await req("GET", "/admin", undefined, cookies.premium)).status, 404);
+    assert.equal((await comoOwner("GET", "/admin")).status, 200);
+  });
+
+  test("gera, lista e revoga convite; convite usado não se revoga", async () => {
+    const r = await comoOwner<{ codigos: string[] }>("POST", "/api/admin/convites", { quantidade: 2 });
+    assert.equal(r.status, 201, r.texto);
+    const [pendente, usado] = r.corpo.codigos;
+    assert.equal((await comoOwner("POST", "/api/admin/convites", { quantidade: 21 })).status, 400);
+
+    const email = `convidado-${randomBytes(4).toString("hex")}@teste.local`;
+    assert.equal((await cadastrar({ convite: usado, email, senha: SENHA })).status, 201);
+
+    type Convite = { codigo: string; usado_em: string | null; email: string | null };
+    const lista = await comoOwner<Convite[]>("GET", "/api/admin/convites");
+    assert.equal(lista.corpo.find((c) => c.codigo === usado)!.email, email);
+    assert.equal(lista.corpo.find((c) => c.codigo === pendente)!.usado_em, null);
+
+    assert.equal((await comoOwner("DELETE", `/api/admin/convites/${usado}`)).status, 404);
+    assert.equal((await comoOwner("DELETE", `/api/admin/convites/${pendente}`)).status, 204);
+    assert.equal((await sql`SELECT 1 FROM convite WHERE codigo = ${pendente}`).length, 0);
+  });
+
+  test("troca o plano e lista as contas com papel e planos salvos", async () => {
+    const alvo = await contaAvulsa();
+    const url = `/api/admin/usuarios/${alvo.id}`;
+    assert.equal((await comoOwner("PATCH", url, { plano: "vip" })).status, 400);
+    assert.equal((await comoOwner("PATCH", url, { plano: "premium" })).status, 204);
+    assert.equal((await comoOwner("PATCH", "/api/admin/usuarios/99999", { plano: "free" })).status, 404);
+
+    type Conta = { id: number; email: string; plano: string; papel: string; planos: number };
+    const lista = await comoOwner<Conta[]>("GET", "/api/admin/usuarios");
+    const conta = lista.corpo.find((u) => u.id === alvo.id)!;
+    assert.deepEqual([conta.plano, conta.papel, conta.planos], ["premium", "usuario", 0]);
+    assert.equal(lista.corpo.find((u) => u.email === CONTAS.owner)!.papel, "owner");
+  });
+
+  test("exclui conta só com o email digitado; owner não é excluído", async () => {
+    const alvo = await contaAvulsa();
+    const url = `/api/admin/usuarios/${alvo.id}`;
+    assert.equal((await comoOwner("DELETE", url, { email: "outro@teste.local" })).status, 400);
+    assert.equal((await comoOwner("DELETE", url, { email: alvo.email.toUpperCase() })).status, 204);
+    assert.equal((await sql`SELECT 1 FROM usuario WHERE id = ${alvo.id}`).length, 0);
+
+    const [{ id: ownerId }] = await sql`SELECT id FROM usuario WHERE email = ${CONTAS.owner}`;
+    assert.equal((await comoOwner("DELETE", `/api/admin/usuarios/${ownerId}`, { email: CONTAS.owner })).status, 400);
+  });
+
+  test("manda o link de redefinição sem tocar na senha", async () => {
+    const alvo = await contaAvulsa();
+    const [antes] = await sql`SELECT senha_hash FROM usuario WHERE id = ${alvo.id}`;
+    assert.equal((await comoOwner("POST", `/api/admin/usuarios/${alvo.id}/redefinicao`)).status, 204);
+    assert.equal((await sql`SELECT 1 FROM redefinicao WHERE usuario_id = ${alvo.id}`).length, 1);
+    const [depois] = await sql`SELECT senha_hash FROM usuario WHERE id = ${alvo.id}`;
+    assert.equal(depois.senha_hash, antes.senha_hash);
+  });
+
+  test("auditoria registra quem fez o quê, a mais recente primeiro", async () => {
+    const alvo = await contaAvulsa();
+    await comoOwner("PATCH", `/api/admin/usuarios/${alvo.id}`, { plano: "premium" });
+    const r = await comoOwner<{ ator: string; acao: string; alvo: string }[]>("GET", "/api/admin/auditoria");
+    assert.equal(r.status, 200);
+    const [ultimo] = r.corpo;
+    assert.deepEqual([ultimo.ator, ultimo.acao, ultimo.alvo], [CONTAS.owner, "plano: premium", alvo.email]);
   });
 });

@@ -5,7 +5,9 @@ import { COOKIE_SESSAO } from "@/lib/sessao";
 import { usuarioDaSessao } from "@/lib/usuarios";
 import "../login/login.css";
 
-export default async function Cadastro() {
+// `?convite=` vem do link copiado no painel admin e já preenche o código.
+export default async function Cadastro({ searchParams }: { searchParams: Promise<{ convite?: string }> }) {
   if (await usuarioDaSessao((await cookies()).get(COOKIE_SESSAO)?.value)) redirect("/");
-  return <FormAcesso modo="cadastro" />;
+  const { convite } = await searchParams;
+  return <FormAcesso modo="cadastro" convite={convite} />;
 }

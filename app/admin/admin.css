@@ -1,0 +1,35 @@
+/* Painel admin: reaproveita topo, botões, campos e tokens do styles.css. */
+.admin { flex: 1 1 auto; display: flex; flex-direction: column; gap: 28px; min-height: 0; padding: 20px 24px 40px; overflow-y: auto; }
+.admin-email { color: var(--chalk-3); font-size: 12px; }
+.admin-aviso { margin: 0; padding: 8px 12px; border: 1px solid var(--line-2); color: var(--chalk-2); font-size: 12px; }
+.admin-aviso-erro { border-color: var(--alerta-linha); background: var(--alerta-fundo); color: var(--alerta-texto); }
+
+.admin-secao { display: flex; flex-direction: column; gap: 10px; }
+.admin-secao-cabecalho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-secao h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.admin-secao h2 span { margin-left: 8px; color: var(--chalk-3); font-family: var(--mono); font-size: 12px; font-weight: 500; }
+.admin-gerar { display: flex; align-items: center; gap: 8px; }
+.admin-gerar input { width: 64px; height: 30px; }
+
+.admin-rolagem { overflow-x: auto; border: 1px solid var(--line); }
+.admin-tabela { width: 100%; border-collapse: collapse; font-size: 12px; }
+.admin-tabela th {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--chalk-3);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.admin-tabela td { padding: 7px 12px; border-bottom: 1px solid var(--line); color: var(--chalk-2); vertical-align: middle; }
+.admin-tabela tr:last-child td { border-bottom: 0; }
+.admin-tabela select { height: 28px; }
+.admin-codigo { color: var(--chalk); font-family: var(--mono); letter-spacing: 0.08em; }
+.admin-forte { color: var(--chalk); }
+.admin-numero { font-family: var(--mono); text-align: right; }
+.admin-acoes { display: flex; justify-content: flex-end; gap: 6px; white-space: nowrap; }
+.admin-novo td { background: var(--raise); }
+.admin-vazio { color: var(--chalk-3); text-align: center; }
+.admin-tag { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--casa); color: var(--casa); font-size: 10px; font-weight: 600; text-transform: uppercase; }
