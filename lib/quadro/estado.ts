@@ -48,7 +48,6 @@ export type Estado = {
   desenho: Previa | null;
   ancora: string | null;
   ferramenta: Ferramenta;
-  filtro: string;
   sujo: boolean;
   persistido: string | null;
   alteracoes: number;
@@ -56,7 +55,6 @@ export type Estado = {
   inspectorAberto: boolean;
   inspectorFixado: boolean;
   aba: "contexto" | "banco";
-  gaveta: boolean;
 };
 
 export const estadoInicial: Estado = {
@@ -74,7 +72,6 @@ export const estadoInicial: Estado = {
   desenho: null,
   ancora: null,
   ferramenta: "select",
-  filtro: "",
   sujo: false,
   persistido: null,
   alteracoes: 0,
@@ -82,7 +79,6 @@ export const estadoInicial: Estado = {
   inspectorAberto: false,
   inspectorFixado: false,
   aba: "contexto",
-  gaveta: false,
 };
 
 export type Acao =
@@ -358,7 +354,7 @@ function reduzir(e: Estado, acao: Acao): Estado {
     }
 
     case "selecionarEsquema": {
-      if (acao.id === e.esquemaId) return { ...e, gaveta: false };
+      if (acao.id === e.esquemaId) return e;
       const esquema = e.esquemas.find((x) => x.id === acao.id);
       if (!esquema) return e;
       const primeira = esquema.variacoes[0];
@@ -369,7 +365,6 @@ function reduzir(e: Estado, acao: Acao): Estado {
           variacaoId: primeira?.id ?? null,
           ...abrir(primeira, 0),
           selecao: null,
-          gaveta: false,
         },
         false,
       );

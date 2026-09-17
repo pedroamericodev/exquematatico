@@ -34,7 +34,23 @@ const ICONES: Record<Ferramenta, React.ReactNode> = {
   texto: <path d="M5 6.5V5h14v1.5M12 5v14M9 19h6" />,
 };
 
-export default function Rail({ ativa, aoTrocar }: { ativa: Ferramenta; aoTrocar: (id: Ferramenta) => void }) {
+/** Ações do time adversário, sempre a um clique: preencher e limpar o campo. */
+const ADVERSARIO = {
+  time: "M4 20v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1M12 4a3.6 3.6 0 1 1 0 7.2A3.6 3.6 0 0 1 12 4",
+  limpar: "M5 5l14 14M19 5L5 19",
+};
+
+export default function Rail({
+  ativa,
+  adversarioEmCampo,
+  aoTrocar,
+  aoAdversario,
+}: {
+  ativa: Ferramenta;
+  adversarioEmCampo: number;
+  aoTrocar: (id: Ferramenta) => void;
+  aoAdversario: (acao: "todos" | "nenhum") => void;
+}) {
   return (
     <div className="rail">
       {FERRAMENTAS.map((f, i) => {
@@ -70,6 +86,37 @@ export default function Rail({ ativa, aoTrocar }: { ativa: Ferramenta; aoTrocar:
           </button>
         );
       })}
+
+      <div className="rail-adversario">
+        <button
+          type="button"
+          className="ferramenta"
+          aria-label="Adversário completo em campo"
+          disabled={adversarioEmCampo >= 11}
+          onClick={() => aoAdversario("todos")}
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            <path d={ADVERSARIO.time} />
+          </svg>
+          <span className="dica">
+            <span>Adversário completo</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          className="ferramenta"
+          aria-label="Tirar o adversário do campo"
+          disabled={adversarioEmCampo === 0}
+          onClick={() => aoAdversario("nenhum")}
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            <path d={ADVERSARIO.limpar} />
+          </svg>
+          <span className="dica">
+            <span>Tirar o adversário</span>
+          </span>
+        </button>
+      </div>
     </div>
   );
 }

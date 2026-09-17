@@ -1,7 +1,8 @@
 // Regras de negócio sem banco: validação do payload e geração das variações. Usadas pelo
 // servidor (esquemas.ts) e pelo modo local da conta free, que roda tudo no navegador.
 import type { anotacao, desenho, jogador, variacao, zona } from "./db/schema";
-import { MAX_ETAPAS, TIMES } from "./dominio";
+import { ARQUETIPOS, MAX_ETAPAS, TIMES } from "./dominio";
+import { bolaDaSituacao, timeDaSituacao, type Situacao } from "./situacoes";
 import * as formacaoMod from "./formacao";
 import { ErroValidacao, type EsquemaIn, type EtapaIn, type JogadorIn, type VariacaoIn } from "./validacao";
 
@@ -13,7 +14,8 @@ type Chave = (typeof variacao.$inferSelect)["chave"];
 type Time = (typeof TIMES)[number];
 
 export { TIMES };
-export const CHAVES_FIXAS = ["padrao", "ofensivo", "defensivo"] as const;
+/** Só o Padrão é fixo; o resto nasce de uma situação escolhida na criação. */
+export const CHAVES_FIXAS = ["padrao"] as const;
 const NOMES_FIXOS: Record<string, string> = {
   padrao: "Padrão",
   ofensivo: "Ofensivo",
@@ -52,6 +54,16 @@ function textoObrigatorio(valor: string | null | undefined, campo: string): stri
   return valor.trim();
 }
 
+/** Arquétipo vazio vira null; fora da lista do jogo é recusado. */
+function validarArquetipo(valor: string | null | undefined, numero: number): string | null {
+  const texto = (valor ?? "").trim();
+  if (!texto) return null;
+  if (!(ARQUETIPOS as readonly string[]).includes(texto)) {
+    throw new ErroValidacao(`O arquétipo '${texto}' do jogador ${numero} não existe no Pro Clubs.`);
+  }
+  return texto;
+}
+
 function validarJogadores(jogadores: JogadorIn[], time: Time): JogadorNovo[] {
   const normalizados = jogadores.map((j) => {
     let x: number | null = null;
@@ -71,6 +83,7 @@ function validarJogadores(jogadores: JogadorIn[], time: Time): JogadorNovo[] {
       time,
       numero: j.numero,
       papel: textoObrigatorio(j.papel, "papel"),
+      arquetipo: validarArquetipo(j.arquetipo, j.numero),
       em_campo: j.em_campo,
       x,
       y,
@@ -171,10 +184,10 @@ export function validarEsquema(payload: EsquemaIn) {
     if (e instanceof formacaoMod.FormacaoInvalida) throw new ErroValidacao(e.message);
     throw e;
   }
-  return { nome, formacao, tipo: payload.tipo, anotacoes: payload.anotacoes };
+  return { nome, formacao, tipo: payload.tipo, anotacoes: payload.anotacoes, pro_clubs: payload.pro_clubs };
 }
 
-/** Exige as três fixas, únicas, mais quantas custom de nomes distintos. */
+/** Exige o Padrão, único, mais quantas custom de nomes distintos. */
 export function validarListaDeVariacoes(variacoes: VariacaoIn[]): VariacaoNova[] {
   if (!variacoes.length) {
     throw new ErroValidacao("O esquema deve ter ao menos uma variação.");
@@ -183,9 +196,7 @@ export function validarListaDeVariacoes(variacoes: VariacaoIn[]): VariacaoNova[]
   for (const fixa of CHAVES_FIXAS) {
     const quantas = validadas.filter((v) => v.chave === fixa).length;
     if (quantas === 0) {
-      throw new ErroValidacao(
-        `Falta a variação '${NOMES_FIXOS[fixa]}'. As três fixas são obrigatórias.`,
-      );
+      throw new ErroValidacao(`Falta a variação '${NOMES_FIXOS[fixa]}', que é obrigatória.`);
     }
     if (quantas > 1) {
       throw new ErroValidacao(
@@ -200,12 +211,7 @@ export function validarListaDeVariacoes(variacoes: VariacaoIn[]): VariacaoNova[]
   return validadas;
 }
 
-/**
- * As três variações fixas, geradas a partir da formação do esquema.
- *
- * O PADRÃO vem da formação; OFENSIVO e DEFENSIVO deslocam o time no eixo x. Todas ficam
- * editáveis depois.
- */
+/** A variação Padrão, com os dois times na formação do esquema. */
 export function variacoesIniciais(textoFormacao: string): VariacaoNova[] {
   const bases = {
     casa: formacaoMod.gerarTime(textoFormacao),
@@ -217,7 +223,7 @@ export function variacoesIniciais(textoFormacao: string): VariacaoNova[] {
     jogadores: TIMES.flatMap((time) =>
       formacaoMod
         .aplicarDeslocamento(bases[time], chave, time === "visitante")
-        .map((j) => ({ ...j, time, em_campo: true })),
+        .map((j) => ({ ...j, time, em_campo: true, arquetipo: null })),
     ),
     bola_x: BOLA_PADRAO.x,
     bola_y: BOLA_PADRAO.y,
@@ -227,6 +233,44 @@ export function variacoesIniciais(textoFormacao: string): VariacaoNova[] {
     // Formação nova reposiciona todo mundo: etapas antigas não teriam mais sentido.
     etapas: [],
   }));
+}
+
+/**
+ * Variação personalizada partindo de uma situação de bola parada.
+ *
+ * O escanteio posiciona a casa no campo de ataque e deixa o adversário fora de campo: quem
+ * quiser marcação adiciona o time pela barra lateral. A personalizada mantém os dois times
+ * na formação, como o Padrão.
+ */
+export function variacaoDaSituacao(
+  textoFormacao: string,
+  nome: string,
+  situacao: Situacao,
+): VariacaoNova {
+  const casa = timeDaSituacao(textoFormacao, situacao).map((j) => ({
+    ...j,
+    time: "casa" as Time,
+    em_campo: true,
+    arquetipo: null,
+  }));
+  const bola = bolaDaSituacao(situacao) ?? BOLA_PADRAO;
+  const visitante =
+    situacao === "personalizada"
+      ? formacaoMod
+          .gerarTime(textoFormacao, true)
+          .map((j) => ({ ...j, time: "visitante" as Time, em_campo: true, arquetipo: null }))
+      : [];
+  return {
+    chave: "custom",
+    nome: textoObrigatorio(nome, "nome"),
+    jogadores: [...casa, ...visitante],
+    bola_x: bola.x,
+    bola_y: bola.y,
+    desenhos: [],
+    zonas: [],
+    anotacoes: [],
+    etapas: [],
+  };
 }
 
 /** As variações da formação nova; as personalizadas mantêm o nome e recebem o Padrão. */
@@ -242,6 +286,30 @@ export function variacoesDaFormacao(textoFormacao: string, nomesCustom: string[]
       jogadores: padrao.jogadores.map((j) => ({ ...j })),
     })),
   ];
+}
+
+/** VariacaoNova de volta ao formato do payload, para revalidar por um caminho só. */
+export function paraPayload(v: VariacaoNova) {
+  const doTime = (time: Time) =>
+    v.jogadores
+      .filter((j) => j.time === time)
+      .map((j) => ({
+        numero: j.numero,
+        papel: j.papel,
+        arquetipo: j.arquetipo ?? null,
+        em_campo: j.em_campo ?? true,
+        x: j.x ?? null,
+        y: j.y ?? null,
+      }));
+  return {
+    casa: doTime("casa"),
+    visitante: doTime("visitante"),
+    bola: { x: v.bola_x, y: v.bola_y },
+    desenhos: v.desenhos,
+    zonas: v.zonas,
+    anotacoes: v.anotacoes,
+    etapas: v.etapas,
+  };
 }
 
 export function exigirPersonalizada(dados: VariacaoNova) {

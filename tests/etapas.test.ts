@@ -10,6 +10,7 @@ type VariacaoGuardada = Esquema["variacoes"][number];
 const jogador = (numero: number, x: number | null, y: number | null) => ({
   numero,
   papel: "MEI",
+  arquetipo: null,
   em_campo: x !== null,
   x,
   y,
@@ -70,8 +71,8 @@ describe("sincronizar", () => {
 
     const [inicio, etapa] = sincronizar(quadros, 1, editado);
     assert.deepEqual(etapa, editado);
-    assert.deepEqual(inicio.casa[0], { numero: 1, papel: "GOL", em_campo: true, x: 10, y: 50 });
-    assert.deepEqual(inicio.casa[1], { numero: 9, papel: "MEI", em_campo: false, x: null, y: null });
+    assert.deepEqual(inicio.casa[0], { numero: 1, papel: "GOL", arquetipo: null, em_campo: true, x: 10, y: 50 });
+    assert.deepEqual(inicio.casa[1], { numero: 9, papel: "MEI", arquetipo: null, em_campo: false, x: null, y: null });
     assert.deepEqual(inicio.desenhos, variacao.desenhos);
   });
 
@@ -93,6 +94,7 @@ describe("reducer com etapas", () => {
     nome: "Plano",
     formacao: "4-3-3",
     tipo: "ofensivo",
+    pro_clubs: false,
     anotacoes: "",
     criado_em: "2026-09-12T00:00:00+00:00",
     variacoes: [{ ...variacao, etapas: [] }],

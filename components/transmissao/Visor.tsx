@@ -48,8 +48,11 @@ export default function Visor({ token, ativa }: { token: string; ativa: boolean 
               <Campo
                 estado={{
                   ...estadoInicial,
-                  // A cena traz só o que se vê; ids e chave, que o campo não usa, não vêm do servidor.
-                  variacao: { ...cena!.variacao, bola: cena!.variacao.bola ?? { x: 50, y: 50 } } as Variacao,
+                  // A cena traz só o que se vê; id e chave, que o campo não usa, não vêm do servidor.
+                  variacao: {
+                    ...cena!.variacao,
+                    bola: cena!.variacao.bola ?? { x: 50, y: 50 },
+                  } as unknown as Variacao,
                 }}
                 campoRef={campoRef}
                 // Nenhum gesto altera o campo; gravar exigiria sessão de conta, que o visitante não tem.

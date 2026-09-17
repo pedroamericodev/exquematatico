@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { api as apiRemota, SessaoExpirada } from "@/lib/api";
 import { criarApiLocal } from "@/lib/api-local";
-import { dentroDoGramado, fixar, percentualDoPonteiro, tamanhoFicha } from "@/lib/campo";
+import { dentroDoGramado, fixar, percentualDoPonteiro, tamanhoFicha, type Ponto } from "@/lib/campo";
 import type { Esquema } from "@/lib/esquemas";
 import {
   ehMarcacao,
@@ -19,13 +19,22 @@ import {
   type Time,
   type Variacao,
 } from "@/lib/quadro/estado";
+import { gerarTime } from "@/lib/formacao";
 import { etapasDe } from "@/lib/quadro/etapas";
+import type { Situacao } from "@/lib/situacoes";
 import Marca from "../Marca";
-import Cabecalho from "./Cabecalho";
+import Cabecalho, { type AcaoPlano } from "./Cabecalho";
 import Campo, { SEM_ACOES, type AcoesCampo } from "./Campo";
-import { DialogoConta, DialogoEsquema, DialogoVariacao, type DadosEsquema } from "./Dialogos";
+import {
+  DialogoConfirmacao,
+  DialogoConta,
+  DialogoEsquema,
+  DialogoNota,
+  DialogoVariacao,
+  type Confirmacao,
+  type DadosEsquema,
+} from "./Dialogos";
 import Inspector, { type AcoesInspector } from "./Inspector";
-import Lateral, { type AcaoPlano } from "./Lateral";
 import Menu from "./Menu";
 import Rail from "./Rail";
 import Reproducao, { type Velocidade } from "./Reproducao";
@@ -72,6 +81,9 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
   const [dialogoEsquema, setDialogoEsquema] = useState({ aberto: false, esquema: null as Esquema | null, erro: "" });
   const [dialogoVariacao, setDialogoVariacao] = useState({ aberto: false, erro: "" });
   const [dialogoConta, setDialogoConta] = useState({ aberto: false, erro: "" });
+  const [confirmacao, setConfirmacao] = useState<Confirmacao | null>(null);
+  /** Ponto do campo onde a nota vai nascer; null com o diálogo fechado. */
+  const [dialogoNota, setDialogoNota] = useState<Ponto | null>(null);
   /** Etapa tocando na reprodução da jogada; null fora dela. */
   const [reproducao, setReproducao] = useState<number | null>(null);
   const [pausado, setPausado] = useState(false);
@@ -123,16 +135,32 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
     else mostrar(mensagemDe(e));
   }
 
-  const confirmarDescarte = () =>
-    !estado.sujo || confirm("Há alterações não salvas nesta variação. Descartar?");
+  /**
+   * Roda `seguir` direto quando não há alteração pendente; senão pede confirmação primeiro.
+   * O `confirm` do navegador travava a aba e destoava do resto da interface.
+   */
+  function comDescarte(seguir: () => void) {
+    if (!estado.sujo) {
+      seguir();
+      return;
+    }
+    setConfirmacao({
+      titulo: "Descartar alterações?",
+      nota: "Esta variação tem alterações não salvas.",
+      confirmar: "Descartar",
+      cancelar: "Continuar editando",
+      perigo: true,
+      aoConfirmar: seguir,
+    });
+  }
 
   // Só a carga mais recente escreve no estado: respostas fora de ordem são descartadas.
   const carregar = useCallback(
-    async (opcoes: { preservarSujo?: boolean; filtro?: string; foco?: Foco; limparHistorico?: boolean } = {}) => {
+    async (opcoes: { preservarSujo?: boolean; foco?: Foco; limparHistorico?: boolean } = {}) => {
       const carga = ++cargaAtual.current;
       let recebidos: Esquema[];
       try {
-        recebidos = await api.listarEsquemas(opcoes.filtro ?? estadoRef.current.filtro);
+        recebidos = await api.listarEsquemas("");
       } catch (e) {
         if (e instanceof SessaoExpirada) router.replace("/login");
         else if (carga === cargaAtual.current) dispatch({ tipo: "falhaCarga", mensagem: mensagemDe(e) });
@@ -172,38 +200,42 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
 
   /* ---------- lista ---------- */
 
-  function filtrar(valor: string) {
-    if (estado.filtro === valor || !confirmarDescarte()) return;
-    dispatch({ tipo: "definir", valores: { filtro: valor } });
-    carregar({ filtro: valor });
-  }
-
   function selecionarEsquema(id: number) {
-    if (id !== estado.esquemaId && !confirmarDescarte()) return;
-    dispatch({ tipo: "selecionarEsquema", id });
+    if (id === estado.esquemaId) {
+      dispatch({ tipo: "selecionarEsquema", id });
+      return;
+    }
+    comDescarte(() => dispatch({ tipo: "selecionarEsquema", id }));
   }
 
   function selecionarVariacao(id: number) {
-    if (id === estado.variacaoId || !confirmarDescarte()) return;
-    dispatch({ tipo: "selecionarVariacao", id });
+    if (id === estado.variacaoId) return;
+    comDescarte(() => dispatch({ tipo: "selecionarVariacao", id }));
   }
 
   function excluirVariacao(dono: Esquema, v: Variacao) {
     const ehAtual = v.id === estado.variacaoId;
-    if (ehAtual && !confirmarDescarte()) return;
-    if (!confirm(`Excluir a variação "${v.nome}"?`)) return;
-    executar(
-      async () => {
-        await api.excluirVariacao(dono.id, v.id);
-      },
-      undefined,
-      !ehAtual,
-    );
+    const excluir = () =>
+      setConfirmacao({
+        titulo: `Excluir a variação "${v.nome}"?`,
+        nota: "A variação e as etapas dela somem.",
+        confirmar: "Excluir",
+        perigo: true,
+        aoConfirmar: () =>
+          executar(
+            async () => {
+              await api.excluirVariacao(dono.id, v.id);
+            },
+            undefined,
+            !ehAtual,
+          ),
+      });
+    if (ehAtual) comDescarte(excluir);
+    else excluir();
   }
 
   function abrirDialogoVariacao() {
-    if (!confirmarDescarte()) return;
-    setDialogoVariacao({ aberto: true, erro: "" });
+    comDescarte(() => setDialogoVariacao({ aberto: true, erro: "" }));
   }
 
   /* ---------- persistência ---------- */
@@ -232,18 +264,20 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
     );
   }
 
-  async function recarregarEsquema() {
+  function recarregarEsquema() {
     if (!estado.esquemaId || ocupadoRef.current) return;
-    if (estado.sujo && !confirm("Há alterações não salvas. Descartar e buscar do servidor?")) return;
-    ocupadoRef.current = true;
-    try {
-      dispatch({ tipo: "recarregado", esquema: await api.obterEsquema(estado.esquemaId) });
-      mostrarToast("Estado recarregado");
-    } catch (e) {
-      falhou(e, mostrarToast);
-    } finally {
-      ocupadoRef.current = false;
-    }
+    comDescarte(async () => {
+      if (!estado.esquemaId || ocupadoRef.current) return;
+      ocupadoRef.current = true;
+      try {
+        dispatch({ tipo: "recarregado", esquema: await api.obterEsquema(estado.esquemaId) });
+        mostrarToast("Estado recarregado");
+      } catch (e) {
+        falhou(e, mostrarToast);
+      } finally {
+        ocupadoRef.current = false;
+      }
+    });
   }
 
   function abrirDialogoEsquema(alvo: Esquema | null) {
@@ -253,11 +287,20 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
   async function salvarEsquema(dados: DadosEsquema) {
     const original = dialogoEsquema.esquema;
     if (original && dados.formacao !== original.formacao) {
-      const aviso =
-        `Trocar a formação de ${original.formacao} para ${dados.formacao} reposiciona ` +
-        "os dois times em todas as variações. Continuar?";
-      if (!confirm(aviso)) return;
+      setConfirmacao({
+        titulo: "Trocar a formação?",
+        nota: `De ${original.formacao} para ${dados.formacao}. Os dois times são reposicionados em todas as variações.`,
+        confirmar: "Trocar",
+        perigo: true,
+        aoConfirmar: () => gravarEsquema(dados, original),
+      });
+      return;
     }
+    await gravarEsquema(dados, original);
+  }
+
+  // `original` vem por parâmetro: a confirmação roda depois, e aí o diálogo já pode ter fechado.
+  async function gravarEsquema(dados: DadosEsquema, original: Esquema | null) {
     if (ocupadoRef.current) return;
     ocupadoRef.current = true;
     try {
@@ -275,11 +318,11 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
     }
   }
 
-  async function criarVariacao(nome: string) {
+  async function criarVariacao(nome: string, situacao: Situacao) {
     if (ocupadoRef.current) return;
     ocupadoRef.current = true;
     try {
-      const salvo = await api.criarVariacao(estado.esquemaId!, { nome });
+      const salvo = await api.criarVariacao(estado.esquemaId!, { nome, situacao });
       setDialogoVariacao((d) => ({ ...d, aberto: false }));
       await carregar({
         foco: { esquemaId: salvo.id, variacaoId: salvo.variacoes[salvo.variacoes.length - 1].id },
@@ -298,28 +341,35 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
       recarregarEsquema();
       return;
     }
-    if (!confirmarDescarte()) return;
     const id = estado.esquemaId!;
-    if (acao === "editar") abrirDialogoEsquema(esquema);
-    if (acao === "duplicar") {
-      executar(
-        async () => {
-          const copia = await api.duplicarEsquema(id);
-          return { esquemaId: copia.id, variacaoId: copia.variacoes[0]?.id ?? null };
-        },
-        () => mostrarToast("Plano duplicado"),
-      );
-    }
-    if (acao === "excluir") {
-      if (!esquema || !confirm(`Excluir o plano "${esquema.nome}" e suas variações?`)) return;
-      executar(
-        async () => {
-          await api.excluirEsquema(id);
-          return { esquemaId: null, variacaoId: null };
-        },
-        () => mostrarToast("Plano excluído"),
-      );
-    }
+    comDescarte(() => {
+      if (acao === "editar") abrirDialogoEsquema(esquema);
+      if (acao === "duplicar") {
+        executar(
+          async () => {
+            const copia = await api.duplicarEsquema(id);
+            return { esquemaId: copia.id, variacaoId: copia.variacoes[0]?.id ?? null };
+          },
+          () => mostrarToast("Plano duplicado"),
+        );
+      }
+      if (acao === "excluir" && esquema) {
+        setConfirmacao({
+          titulo: `Excluir o plano "${esquema.nome}"?`,
+          nota: "O plano e todas as variações dele somem.",
+          confirmar: "Excluir",
+          perigo: true,
+          aoConfirmar: () =>
+            executar(
+              async () => {
+                await api.excluirEsquema(id);
+                return { esquemaId: null, variacaoId: null };
+              },
+              () => mostrarToast("Plano excluído"),
+            ),
+        });
+      }
+    });
   }
 
   async function trocarSenha(atual: string, nova: string) {
@@ -336,10 +386,11 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
     }
   }
 
-  async function sair() {
-    if (!confirmarDescarte()) return;
-    await apiRemota.sair();
-    router.replace("/login");
+  function sair() {
+    comDescarte(async () => {
+      await apiRemota.sair();
+      router.replace("/login");
+    });
   }
 
   /* ---------- campo ---------- */
@@ -366,9 +417,8 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
         return;
       }
       if (ferramenta === "texto") {
-        const texto = prompt("Texto da nota:", "Nota");
-        if (!texto || !texto.trim()) return;
-        dispatch({ tipo: "criarNota", texto, p });
+        // O ponto do clique fica guardado: o texto vem do diálogo, não de um prompt bloqueante.
+        setDialogoNota(p);
         return;
       }
       ev.preventDefault();
@@ -469,7 +519,13 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
   }
 
   function excluirEtapa() {
-    if (confirm(`Excluir a etapa ${estado.etapa} da jogada?`)) dispatch({ tipo: "excluirEtapa" });
+    setConfirmacao({
+      titulo: `Excluir a etapa ${estado.etapa}?`,
+      nota: "As posições e marcações dela somem da jogada.",
+      confirmar: "Excluir",
+      perigo: true,
+      aoConfirmar: () => dispatch({ tipo: "excluirEtapa" }),
+    });
   }
 
   /* ---------- inspector ---------- */
@@ -494,6 +550,30 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
         Object.assign(v[time][indice], { em_campo: true, x: time === "casa" ? 30 : 70, y: 50 });
       });
     },
+    escalarBanco(time: Time) {
+      const elenco = estado.variacao![time];
+      const vagas = MAX_EM_CAMPO - elenco.filter((j) => j.em_campo).length;
+      if (vagas <= 0) {
+        mostrarToast(`O time já tem ${MAX_EM_CAMPO} em campo.`);
+        return;
+      }
+      const reservas = elenco.map((j, i) => ({ j, i })).filter((r) => !r.j.em_campo);
+      if (!reservas.length) return;
+      const entram = reservas.slice(0, vagas);
+      alterar((v) => {
+        entram.forEach(({ i }, ordem) => {
+          const linha = Math.floor(ordem / 4);
+          Object.assign(v[time][i], {
+            em_campo: true,
+            x: time === "casa" ? 26 + linha * 8 : 74 - linha * 8,
+            y: 22 + (ordem % 4) * 18,
+          });
+        });
+      });
+      if (entram.length < reservas.length) {
+        mostrarToast(`Entraram ${entram.length}; o time chegou a ${MAX_EM_CAMPO} em campo.`);
+      }
+    },
     adicionarJogador(time: Time) {
       const usados = new Set(estado.variacao![time].map((j) => j.numero));
       let numero = 1;
@@ -503,7 +583,7 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
         return;
       }
       alterar((v) => {
-        v[time].push({ numero, papel: "RES", em_campo: false, x: null, y: null });
+        v[time].push({ numero, papel: "RES", arquetipo: null, em_campo: false, x: null, y: null });
       });
       mostrarToast("Jogador no banco");
     },
@@ -513,6 +593,40 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
     mostrarAba: (aba) => dispatch({ tipo: "definir", valores: { aba } }),
     fechar: () => dispatch({ tipo: "definir", valores: { inspectorAberto: false, inspectorFixado: false } }),
   };
+
+  /**
+   * Adversário inteiro em campo ou fora dele, num clique. O time é reposicionado na formação
+   * do plano, espelhada; quem não cabe entre os onze fica no banco.
+   */
+  function adversarioEmMassa(acao: "todos" | "nenhum") {
+    if (acao === "nenhum") {
+      alterar((v) => {
+        for (const j of v.visitante) Object.assign(j, { em_campo: false, x: null, y: null });
+        return { selecao: null };
+      });
+      return;
+    }
+    const posicoes = gerarTime(esquema!.formacao, true);
+    alterar((v) => {
+      v.visitante.forEach((j, i) => {
+        const alvo = posicoes[i];
+        if (alvo) Object.assign(j, { em_campo: true, x: alvo.x, y: alvo.y });
+        else Object.assign(j, { em_campo: false, x: null, y: null });
+      });
+      // Time vazio ou incompleto: completa com a formação, para o campo ficar cheio num clique.
+      for (let i = v.visitante.length; i < posicoes.length; i += 1) {
+        const alvo = posicoes[i];
+        v.visitante.push({
+          numero: alvo.numero,
+          papel: alvo.papel,
+          arquetipo: null,
+          em_campo: true,
+          x: alvo.x,
+          y: alvo.y,
+        });
+      }
+    });
+  }
 
   /** Botões do cabeçalho: abrem o drawer na aba pedida ou fecham se ela já está à vista. */
   function alternarAba(aba: Estado["aba"]) {
@@ -597,25 +711,17 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
 
   /* ---------- render ---------- */
 
-  let estadoBoard = "Selecione um plano à esquerda.";
+  let estadoBoard = "Nenhum plano tático ainda.";
   if (estado.erroCarga) estadoBoard = "Não foi possível carregar os planos. Recarregue a página.";
-  else if (!estado.carregado) estadoBoard = "Selecione um esquema à esquerda.";
+  else if (!estado.carregado) estadoBoard = "Carregando...";
   else if (esquema) estadoBoard = "Este plano não tem variações.";
   const mostrarBoard = !estado.erroCarga && esquema && estado.variacao;
+  // Sem plano não há cabeçalho, então o caminho para criar o primeiro fica no próprio vazio.
+  const podeCriarPlano = estado.carregado && !estado.erroCarga && !esquema;
 
   return (
     <>
       <header className="topo">
-        <button
-          className="gaveta-btn"
-          type="button"
-          aria-label="Planos táticos"
-          onClick={() => dispatch({ tipo: "definir", valores: { gaveta: !estado.gaveta } })}
-        >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-            <path d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
         <Marca />
         <div className="topo-acoes">
           {plano === "free" && (
@@ -655,16 +761,6 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
       </header>
 
       <main className="app">
-        <Lateral
-          estado={estado}
-          aoFiltrar={filtrar}
-          aoNovoPlano={() => confirmarDescarte() && abrirDialogoEsquema(null)}
-          aoAcaoPlano={acaoPlano}
-          aoSelecionarEsquema={selecionarEsquema}
-          aoSelecionarVariacao={selecionarVariacao}
-          aoExcluirVariacao={excluirVariacao}
-          aoNovaVariacao={abrirDialogoVariacao}
-        />
         <section className="palco">
           {mostrarBoard ? (
             <div id="board">
@@ -677,9 +773,20 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
                 aoNovaEtapa={() => dispatch({ tipo: "novaEtapa" })}
                 aoExcluirEtapa={excluirEtapa}
                 aoAba={alternarAba}
+                aoSelecionarEsquema={selecionarEsquema}
+                aoNovoPlano={() => comDescarte(() => abrirDialogoEsquema(null))}
+                aoAcaoPlano={acaoPlano}
+                aoSelecionarVariacao={selecionarVariacao}
+                aoExcluirVariacao={excluirVariacao}
+                aoNovaVariacao={abrirDialogoVariacao}
               />
               <div className="board-corpo">
-                <Rail ativa={estado.ferramenta} aoTrocar={(id) => dispatch({ tipo: "ferramenta", id })} />
+                <Rail
+                  ativa={estado.ferramenta}
+                  adversarioEmCampo={estado.variacao!.visitante.filter((j) => j.em_campo).length}
+                  aoTrocar={(id) => dispatch({ tipo: "ferramenta", id })}
+                  aoAdversario={adversarioEmMassa}
+                />
                 <div className="workspace" style={{ "--deslize": DESLIZE_MS / velocidade + "ms" } as React.CSSProperties}>
                   <Campo
                     estado={exibido}
@@ -705,12 +812,16 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
               </div>
             </div>
           ) : (
-            <p className={"estado" + (estado.erroCarga ? " erro" : "")}>{estadoBoard}</p>
+            <div className={"vazio" + (estado.erroCarga ? " erro" : "")}>
+              <p>{estadoBoard}</p>
+              {podeCriarPlano && (
+                <button type="button" className="btn btn-primario" onClick={() => abrirDialogoEsquema(null)}>
+                  Criar plano tático
+                </button>
+              )}
+            </div>
           )}
         </section>
-        {estado.gaveta && (
-          <div className="gaveta-fundo" onClick={() => dispatch({ tipo: "definir", valores: { gaveta: false } })} />
-        )}
       </main>
 
       <div className={"toast" + (toast.visivel ? " toast-visivel" : "")}>{toast.texto}</div>
@@ -736,6 +847,15 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
         aoFechar={() => setDialogoVariacao((d) => ({ ...d, aberto: false }))}
         aoCriar={criarVariacao}
       />
+      <DialogoNota
+        aberto={dialogoNota !== null}
+        aoFechar={() => setDialogoNota(null)}
+        aoCriar={(texto) => {
+          dispatch({ tipo: "criarNota", texto, p: dialogoNota! });
+          setDialogoNota(null);
+        }}
+      />
+      <DialogoConfirmacao pedido={confirmacao} aoFechar={() => setConfirmacao(null)} />
     </>
   );
 }

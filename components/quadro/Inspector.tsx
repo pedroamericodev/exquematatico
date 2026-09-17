@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { corDoTime } from "@/lib/campo";
 import type { Esquema } from "@/lib/esquemas";
+import { ARQUETIPOS_POR_CLASSE } from "@/lib/dominio";
 import { ehMarcacao, TIMES, type Estado, type Time, type Variacao } from "@/lib/quadro/estado";
 import { nomeDaEtapa } from "./Etapas";
 import { ROTULO_TIPO } from "./rotulos";
@@ -14,6 +15,8 @@ export type AcoesInspector = {
   aoBanco: (time: Time, indice: number) => void;
   escalar: (time: Time, indice: number) => void;
   adicionarJogador: (time: Time) => void;
+  /** Manda para o campo todos os reservas que couberem. */
+  escalarBanco: (time: Time) => void;
   removerMarcacao: () => void;
   abrir: (aba: "contexto" | "banco") => void;
   mostrarAba: (aba: "contexto" | "banco") => void;
@@ -62,7 +65,19 @@ function rotuloContexto(e: Estado): { texto: string; cor: string } {
   return { texto: "Nota", cor: "var(--chalk)" };
 }
 
-function PainelJogador({ v, time, indice, acoes }: { v: Variacao; time: Time; indice: number; acoes: AcoesInspector }) {
+function PainelJogador({
+  v,
+  time,
+  indice,
+  proClubs,
+  acoes,
+}: {
+  v: Variacao;
+  time: Time;
+  indice: number;
+  proClubs: boolean;
+  acoes: AcoesInspector;
+}) {
   const jogador = v[time][indice];
   return (
     <div className="painel">
@@ -124,7 +139,32 @@ function PainelJogador({ v, time, indice, acoes }: { v: Variacao; time: Time; in
           />
         </label>
       </div>
-      <div className="acoes-linha">
+      {proClubs && (
+        <label className="bloco">
+          <span className="rotulo">Arquétipo</span>
+          <select
+            value={jogador.arquetipo ?? ""}
+            onChange={(ev) => {
+              const valor = ev.target.value || null;
+              acoes.alterar((c) => {
+                c[time][indice].arquetipo = valor;
+              });
+            }}
+          >
+            <option value="">Sem arquétipo</option>
+            {Object.entries(ARQUETIPOS_POR_CLASSE).map(([classe, nomes]) => (
+              <optgroup key={classe} label={classe}>
+                {nomes.map((nome) => (
+                  <option key={nome} value={nome}>
+                    {nome}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+      )}
+      <div className="acoes-linha bloco">
         <button
           className="btn btn-mini"
           type="button"
@@ -135,14 +175,14 @@ function PainelJogador({ v, time, indice, acoes }: { v: Variacao; time: Time; in
         <button
           className="btn btn-mini btn-icone btn-perigo"
           type="button"
+          title="Excluir jogador"
           aria-label="Excluir jogador"
-          onClick={() => {
-            if (!confirm(`Excluir o jogador ${jogador.numero} do time?`)) return;
+          onClick={() =>
             acoes.alterar((c) => {
               c[time].splice(indice, 1);
               return { selecao: null };
-            });
-          }}
+            })
+          }
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
             <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
@@ -284,12 +324,19 @@ function PainelBanco({ e, acoes }: { e: Estado; acoes: AcoesInspector }) {
                 ))}
               </div>
             )}
-            <button type="button" className="btn btn-fantasma btn-mini secao-acao" onClick={() => acoes.adicionarJogador(time)}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              Adicionar jogador
-            </button>
+            <div className="secao-acoes">
+              <button type="button" className="btn btn-fantasma btn-mini" onClick={() => acoes.adicionarJogador(time)}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Adicionar jogador
+              </button>
+              {n > 0 && (
+                <button type="button" className="btn btn-fantasma btn-mini" onClick={() => acoes.escalarBanco(time)}>
+                  Escalar todos
+                </button>
+              )}
+            </div>
           </section>
         );
       })}
@@ -350,7 +397,7 @@ function Corpo({ e, esquema, acoes }: { e: Estado; esquema: Esquema; acoes: Acoe
   const v = e.variacao!;
   if (!s) return <PainelPlano e={e} esquema={esquema} />;
   if (s.camada === "casa" || s.camada === "visitante") {
-    return <PainelJogador v={v} time={s.camada} indice={s.indice} acoes={acoes} />;
+    return <PainelJogador v={v} time={s.camada} indice={s.indice} proClubs={esquema.pro_clubs} acoes={acoes} />;
   }
   if (s.camada === "bola") return <PainelBola v={v} acoes={acoes} />;
   return ehMarcacao(s.camada) ? <PainelMarcacao e={e} acoes={acoes} /> : null;

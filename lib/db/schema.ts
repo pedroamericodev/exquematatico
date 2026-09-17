@@ -90,6 +90,8 @@ export const esquema = pgTable(
     formacao: text().notNull(),
     tipo: text({ enum: TIPOS }).notNull(),
     anotacoes: text().notNull().default(""),
+    /** Modo Pro Clubs: libera o arquétipo de cada jogador. */
+    pro_clubs: boolean().notNull().default(false),
     criado_em: timestamp({ withTimezone: true, precision: 0 }).notNull().defaultNow(),
   },
   (t) => [index("idx_esquema_usuario").on(t.usuario_id), check("esquema_tipo", umDe(t.tipo, TIPOS))],
@@ -127,6 +129,8 @@ export const jogador = pgTable(
     time: text({ enum: TIMES }).notNull(),
     numero: integer().notNull(),
     papel: text().notNull(),
+    /** Arquétipo de Pro Clubs; null fora do modo. */
+    arquetipo: text(),
     em_campo: boolean().notNull().default(true),
     x: doublePrecision(),
     y: doublePrecision(),

@@ -5,10 +5,12 @@ import type { Esquema } from "./esquemas";
 import {
   exigirExcluivel,
   exigirPersonalizada,
+  paraPayload,
   isoUtc,
   NaoEncontrado,
   validarEsquema,
   validarVariacao,
+  variacaoDaSituacao,
   variacoesDaFormacao,
   variacoesIniciais,
   type VariacaoNova,
@@ -29,7 +31,14 @@ export function criarApiLocal(): ApiQuadro {
     const doTime = (time: "casa" | "visitante") =>
       v.jogadores
         .filter((j) => j.time === time)
-        .map((j) => ({ numero: j.numero, papel: j.papel, em_campo: j.em_campo ?? true, x: j.x ?? null, y: j.y ?? null }));
+        .map((j) => ({
+          numero: j.numero,
+          papel: j.papel,
+          arquetipo: j.arquetipo ?? null,
+          em_campo: j.em_campo ?? true,
+          x: j.x ?? null,
+          y: j.y ?? null,
+        }));
     return {
       id: proximoId++,
       chave: v.chave,
@@ -98,8 +107,15 @@ export function criarApiLocal(): ApiQuadro {
     },
     async criarVariacao(id, dados) {
       const esquema = exigir(id);
-      const nova = validarVariacao(validarForma(VariacaoIn, dados));
+      const payload = validarForma(VariacaoIn, dados);
+      let nova = validarVariacao(payload);
       exigirPersonalizada(nova);
+      if (payload.situacao) {
+        nova = validarVariacao({
+          ...payload,
+          ...paraPayload(variacaoDaSituacao(esquema.formacao, nova.nome, payload.situacao)),
+        });
+      }
       const variacao = paraVariacao(nova);
       const padrao = esquema.variacoes.find((v) => v.chave === "padrao");
       if (!variacao.casa.length && !variacao.visitante.length && padrao) {

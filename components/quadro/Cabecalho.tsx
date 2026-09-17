@@ -1,11 +1,16 @@
 import type { Esquema } from "@/lib/esquemas";
 import type { Estado } from "@/lib/quadro/estado";
 import Etapas from "./Etapas";
-import { ROTULO_TIPO } from "./rotulos";
+import Menu, { type ItemMenu } from "./Menu";
+import { GLIFO_TIPO, ROTULO_TIPO } from "./rotulos";
 
 type Aba = Estado["aba"];
+export type AcaoPlano = "recarregar" | "editar" | "duplicar" | "excluir";
 
-/** Faixa acima do campo: identidade do plano, estado de gravação, etapa da jogada e acesso ao drawer. */
+/**
+ * Faixa acima do campo. Concentra o que antes ficava na coluna da esquerda: plano e variação
+ * abrem em menu, não em lista fixa, para o campo ficar com a largura inteira da janela.
+ */
 export default function Cabecalho({
   estado: e,
   esquema,
@@ -15,6 +20,12 @@ export default function Cabecalho({
   aoNovaEtapa,
   aoExcluirEtapa,
   aoAba,
+  aoSelecionarEsquema,
+  aoNovoPlano,
+  aoAcaoPlano,
+  aoSelecionarVariacao,
+  aoExcluirVariacao,
+  aoNovaVariacao,
 }: {
   estado: Estado;
   esquema: Esquema;
@@ -24,31 +35,118 @@ export default function Cabecalho({
   aoNovaEtapa: () => void;
   aoExcluirEtapa: () => void;
   aoAba: (aba: Aba) => void;
+  aoSelecionarEsquema: (id: number) => void;
+  aoNovoPlano: () => void;
+  aoAcaoPlano: (acao: AcaoPlano) => void;
+  aoSelecionarVariacao: (id: number) => void;
+  aoExcluirVariacao: (esquema: Esquema, variacao: Esquema["variacoes"][number]) => void;
+  aoNovaVariacao: () => void;
 }) {
   const drawerEm = (aba: Aba) => e.inspectorAberto && (e.selecao || e.inspectorFixado) && e.aba === aba;
+
+  const planos: ItemMenu[] = e.esquemas.map((p) => ({
+    rotulo: p.nome,
+    extra: p.formacao,
+    ativo: p.id === e.esquemaId,
+    aoEscolher: () => aoSelecionarEsquema(p.id),
+  }));
+  planos.push({ rotulo: "Novo plano", aoEscolher: aoNovoPlano });
+
+  const acoes: ItemMenu[] = [
+    { rotulo: "Editar dados", aoEscolher: () => aoAcaoPlano("editar") },
+    { rotulo: "Duplicar plano", aoEscolher: () => aoAcaoPlano("duplicar") },
+    { rotulo: "Recarregar salvo", aoEscolher: () => aoAcaoPlano("recarregar") },
+    { rotulo: "Excluir plano", perigo: true, aoEscolher: () => aoAcaoPlano("excluir") },
+  ];
+
+  const atual = e.variacao!;
+  const variacoes: ItemMenu[] = esquema.variacoes.map((v) => ({
+    rotulo: v.nome,
+    ativo: v.id === e.variacaoId,
+    aoEscolher: () => aoSelecionarVariacao(v.id),
+  }));
+  variacoes.push({ rotulo: "Nova variação", aoEscolher: aoNovaVariacao });
+  if (atual.chave === "custom") {
+    const guardada = esquema.variacoes.find((v) => v.id === e.variacaoId);
+    if (guardada) {
+      variacoes.push({
+        rotulo: `Excluir "${atual.nome}"`,
+        perigo: true,
+        aoEscolher: () => aoExcluirVariacao(esquema, guardada),
+      });
+    }
+  }
+
   return (
     <div className="board-cabecalho">
-      <div className="board-titulo-grupo">
-        <h2 className="board-titulo">{esquema.nome}</h2>
-        <div className="board-meta">
-          <span className="board-formacao">{esquema.formacao}</span>
-          <span className="board-meta-sep">·</span>
-          <span>{ROTULO_TIPO[esquema.tipo] || esquema.tipo}</span>
-          <span className="board-meta-sep">·</span>
-          <span className="board-variacao">{e.variacao!.nome}</span>
-        </div>
-      </div>
+      <Menu
+        className="plano-menu"
+        itens={planos}
+        gatilho={({ aberto, alternar }) => (
+          <button
+            type="button"
+            className={"plano-gatilho" + (aberto ? " plano-gatilho-aberto" : "")}
+            aria-haspopup="menu"
+            aria-expanded={aberto}
+            onClick={alternar}
+          >
+            <span className="board-titulo-grupo">
+              <span className="board-titulo">{esquema.nome}</span>
+              <span className="board-meta">
+                <span className="board-formacao">{esquema.formacao}</span>
+                <span className="board-meta-sep">·</span>
+                <span>{(GLIFO_TIPO[esquema.tipo] || "") + " " + (ROTULO_TIPO[esquema.tipo] || esquema.tipo)}</span>
+                {esquema.pro_clubs && <span className="etiqueta-pro">PRO</span>}
+              </span>
+            </span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+        )}
+      />
 
-      <div className={"gravacao" + (e.sujo ? " gravacao-suja" : "")} role="status">
-        {e.sujo ? "Alterações não salvas" : "Salvo"}
-      </div>
-      {e.sujo && (
-        <button className="btn btn-primario btn-mini" type="button" onClick={aoSalvar}>
-          Salvar
-        </button>
-      )}
+      <Menu
+        itens={acoes}
+        gatilho={({ aberto, alternar }) => (
+          <button
+            type="button"
+            className={"btn btn-fantasma btn-icone btn-mini" + (aberto ? " btn-ligado" : "")}
+            title="Ações do plano"
+            aria-label="Ações do plano"
+            aria-haspopup="menu"
+            aria-expanded={aberto}
+            onClick={alternar}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <path d="M5 12h.01M12 12h.01M19 12h.01" />
+            </svg>
+          </button>
+        )}
+      />
 
       <div className="board-sep"></div>
+
+      <div className="jogada">
+        <span className="jogada-rotulo">Variação</span>
+        <Menu
+          itens={variacoes}
+          gatilho={({ aberto, alternar }) => (
+            <button
+              type="button"
+              className={"jogada-seletor" + (aberto ? " jogada-seletor-aberto" : "")}
+              aria-haspopup="menu"
+              aria-expanded={aberto}
+              onClick={alternar}
+            >
+              <span>{atual.nome}</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+          )}
+        />
+      </div>
 
       <Etapas
         total={e.quadros.length}
@@ -58,6 +156,15 @@ export default function Cabecalho({
         aoNova={aoNovaEtapa}
         aoExcluir={aoExcluirEtapa}
       />
+
+      <div className={"gravacao" + (e.sujo ? " gravacao-suja" : "")} role="status">
+        {e.sujo ? "Alterações não salvas" : "Salvo"}
+      </div>
+      {e.sujo && (
+        <button className="btn btn-primario btn-mini" type="button" onClick={aoSalvar}>
+          Salvar
+        </button>
+      )}
 
       <div className="board-acoes">
         <button

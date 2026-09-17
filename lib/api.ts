@@ -1,6 +1,7 @@
 // Todas as chamadas fetch do front. Mesma origem: a API é servida pelo próprio Next.
 import type { ContaAdmin, ConviteAdmin, RegistroAuditoria } from "./admin";
 import type { Esquema } from "./esquemas";
+import type { Situacao } from "./situacoes";
 
 const API_BASE_URL = "/api";
 
@@ -25,7 +26,7 @@ function comJson(metodo: string, dados: unknown): RequestInit {
   return { method: metodo, headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) };
 }
 
-type DadosEsquema = { nome: string; formacao: string; tipo: string; anotacoes: string };
+type DadosEsquema = { nome: string; formacao: string; tipo: string; anotacoes: string; pro_clubs?: boolean };
 
 export const api = {
   listarEsquemas: (tipo: string) =>
@@ -37,7 +38,7 @@ export const api = {
   excluirEsquema: (id: number) => requisitar<null>("/esquemas/" + id, { method: "DELETE" }),
   duplicarEsquema: (id: number) => requisitar<Esquema>("/esquemas/" + id + "/duplicar", { method: "POST" }),
 
-  criarVariacao: (esquemaId: number, dados: { nome: string }) =>
+  criarVariacao: (esquemaId: number, dados: { nome: string; situacao?: Situacao | null }) =>
     requisitar<Esquema>("/esquemas/" + esquemaId + "/variacoes", comJson("POST", dados)),
   atualizarVariacao: (esquemaId: number, variacaoId: number, dados: unknown) =>
     requisitar<Esquema>("/esquemas/" + esquemaId + "/variacoes/" + variacaoId, comJson("PUT", dados)),

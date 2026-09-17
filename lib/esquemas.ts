@@ -13,6 +13,8 @@ import {
   validarEsquema,
   validarListaDeVariacoes,
   validarVariacao,
+  paraPayload,
+  variacaoDaSituacao,
   variacoesDaFormacao,
   variacoesIniciais,
   type VariacaoNova,
@@ -53,7 +55,7 @@ async function gravarVariacoes(tx: Transacao, esquemaId: number, variacoes: Vari
   }
 }
 
-const COLUNAS_JOGADOR = { time: true, numero: true, papel: true, em_campo: true, x: true, y: true } as const;
+const COLUNAS_JOGADOR = { time: true, numero: true, papel: true, arquetipo: true, em_campo: true, x: true, y: true } as const;
 const COLUNAS_DESENHO = { tipo: true, x1: true, y1: true, x2: true, y2: true } as const;
 const COLUNAS_ZONA = { time: true, x: true, y: true, largura: true, altura: true } as const;
 const COLUNAS_ANOTACAO = { texto: true, x: true, y: true } as const;
@@ -86,12 +88,13 @@ function montarEsquema(e: EsquemaLido) {
     formacao: e.formacao,
     tipo: e.tipo,
     anotacoes: e.anotacoes,
+    pro_clubs: e.pro_clubs,
     criado_em: isoUtc(e.criado_em),
     variacoes: e.variacoes.map((v) => {
       const doTime = (time: Time) =>
         v.jogadores
           .filter((j) => j.time === time)
-          .map(({ numero, papel, em_campo, x, y }) => ({ numero, papel, em_campo, x, y }));
+          .map(({ numero, papel, arquetipo, em_campo, x, y }) => ({ numero, papel, arquetipo, em_campo, x, y }));
       return {
         id: v.id,
         chave: v.chave,
@@ -228,17 +231,26 @@ async function exigirVariacao(tx: Transacao, esquemaId: number, variacaoId: numb
   return linha;
 }
 
-/** Adiciona uma variação personalizada. Sem jogadores no payload, copia o Padrão. */
+/**
+ * Adiciona uma variação personalizada. Com `situacao`, parte da bola parada correspondente;
+ * sem jogadores no payload nem situação, copia o Padrão.
+ */
 export async function criarVariacao(
   usuarioId: number,
   esquemaId: number,
   payload: VariacaoIn,
 ): Promise<Esquema> {
-  const dados = validarVariacao(payload);
+  let dados = validarVariacao(payload);
   exigirPersonalizada(dados);
 
   await db.transaction(async (tx) => {
-    await exigirExistente(tx, usuarioId, esquemaId);
+    const dono = await exigirExistente(tx, usuarioId, esquemaId);
+    if (payload.situacao) {
+      dados = validarVariacao({
+        ...payload,
+        ...paraPayload(variacaoDaSituacao(dono.formacao, dados.nome, payload.situacao)),
+      });
+    }
     if (!dados.jogadores.length) {
       const padrao = await tx.query.variacao.findFirst({
         where: and(eq(variacao.esquema_id, esquemaId), eq(variacao.chave, "padrao")),

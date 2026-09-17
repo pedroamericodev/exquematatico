@@ -171,7 +171,7 @@ describe("listagem", () => {
     await criar();
     const { corpo } = await req<Esquema[]>("GET", "/api/esquemas");
     assert.equal(corpo.length, 1);
-    assert.equal(corpo[0].variacoes.length, 3);
+    assert.equal(corpo[0].variacoes.length, 1);
     assert.equal(corpo[0].variacoes[0].casa.length, 11);
   });
 
@@ -190,11 +190,11 @@ describe("listagem", () => {
 });
 
 describe("criação", () => {
-  test("cria com 201 e as três fixas", async () => {
+  test("cria com 201 e só o Padrão", async () => {
     const corpo = await criar();
     assert.deepEqual(
       corpo.variacoes.map((v) => v.chave),
-      ["padrao", "ofensivo", "defensivo"],
+      ["padrao"],
     );
   });
 

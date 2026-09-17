@@ -1,7 +1,7 @@
 // Camada de forma e tipo, equivalente aos modelos Pydantic do MVP: roda antes das regras de
 // negócio de esquemas.ts e produz a mesma mensagem "Payload inválido em '<campo>': <motivo>.".
 import { z } from "zod";
-import { CHAVES, TIMES, TIMES_ZONA, TIPOS, TIPOS_DESENHO } from "./dominio";
+import { CHAVES, MAX_ARQUETIPO, SITUACOES, TIMES, TIMES_ZONA, TIPOS, TIPOS_DESENHO } from "./dominio";
 
 export class ErroValidacao extends Error {}
 
@@ -10,6 +10,7 @@ const coordenada = z.number().min(0).max(100);
 const Jogador = z.object({
   numero: z.int().min(1).max(99),
   papel: z.string().min(1).max(12),
+  arquetipo: z.string().min(1).max(MAX_ARQUETIPO).nullable().default(null),
   em_campo: z.boolean().default(true),
   x: coordenada.nullable().default(null),
   y: coordenada.nullable().default(null),
@@ -61,6 +62,8 @@ const Etapa = z.object({
 export const VariacaoIn = z.object({
   chave: z.enum(CHAVES).default("custom"),
   nome: z.string().max(60).nullable().default(null),
+  /** Situação de bola parada que posiciona a variação nova; sem ela, copia o Padrão. */
+  situacao: z.enum(SITUACOES).nullable().default(null),
   casa: z.array(Jogador).default([]),
   visitante: z.array(Jogador).default([]),
   bola: Bola.nullable().default(null),
@@ -75,6 +78,7 @@ export const EsquemaIn = z.object({
   formacao: z.string().min(3).max(20),
   tipo: z.enum(TIPOS),
   anotacoes: z.string().max(2000).default(""),
+  pro_clubs: z.boolean().default(false),
   variacoes: z.array(VariacaoIn).nullable().default(null),
 });
 
