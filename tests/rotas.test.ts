@@ -744,7 +744,7 @@ describe("transmissão ao vivo", () => {
       plano: "Saída de bola",
       variacao: {
         nome: "Padrão",
-        casa: [{ numero: 9, papel: "ATA", em_campo: true, x: 60, y: 40 }],
+        casa: [{ numero: 9, papel: "ATA", arquetipo: null, em_campo: true, x: 60, y: 40 }],
         visitante: [],
         bola: { x: 50, y: 50 },
         desenhos: [{ tipo: "passe", x1: 10, y1: 10, x2: 20, y2: 20 }],
