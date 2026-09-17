@@ -1,6 +1,7 @@
 // Conta free: o quadro funciona inteiro, mas nada vai ao servidor. Mesma interface da API,
 // com uma tática em memória que some ao recarregar a página. As regras são as do servidor.
 import type { ApiQuadro } from "./api";
+import { TIMES } from "./dominio";
 import type { Esquema } from "./esquemas";
 import {
   exigirExcluivel,
@@ -91,7 +92,22 @@ export function criarApiLocal(): ApiQuadro {
       const validado = validarEsquema(validarForma(EsquemaIn, dados));
       if (validado.formacao !== esquema.formacao) {
         const nomesCustom = esquema.variacoes.filter((v) => v.chave === "custom").map((v) => v.nome);
-        esquema.variacoes = variacoesDaFormacao(validado.formacao, nomesCustom).map(paraVariacao);
+        // A formação reposiciona os times, mas o arquétipo é do jogador: sem isto ele se perderia.
+        const padrao = esquema.variacoes.find((v) => v.chave === "padrao");
+        const porJogador = new Map(
+          TIMES.flatMap((time) =>
+            (padrao?.[time] ?? [])
+              .filter((j) => j.arquetipo)
+              .map((j) => [`${time}:${j.numero}`, j.arquetipo] as const),
+          ),
+        );
+        esquema.variacoes = variacoesDaFormacao(validado.formacao, nomesCustom).map((v) => {
+          const nova = paraVariacao(v);
+          for (const time of TIMES) {
+            for (const j of nova[time]) j.arquetipo = porJogador.get(`${time}:${j.numero}`) ?? null;
+          }
+          return nova;
+        });
       }
       Object.assign(esquema, validado);
       return copia();

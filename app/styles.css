@@ -635,6 +635,8 @@ body.ocupado .btn, body.ocupado .ferramenta { pointer-events: none; opacity: 0.6
   background: rgba(9, 12, 10, 0.8);
   transition: background 0.12s;
 }
+/* Glifo do arquétipo: ocupa o miolo inteiro, no lugar do número. */
+.ficha-glifo { width: 62%; height: 62%; }
 .ficha-miolo {
   display: flex;
   align-items: center;
@@ -806,6 +808,7 @@ body.ocupado .btn, body.ocupado .ferramenta { pointer-events: none; opacity: 0.6
 .sel-ficha .ficha-anel { width: 38px; height: 38px; }
 .sel-ficha .ficha-miolo { width: 34px; height: 34px; font-size: 16px; }
 .sel-papel-titulo { font-size: 14px; font-weight: 600; }
+.sel-arquetipo { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; color: var(--casa); }
 .sel-coord { margin-top: 2px; font-family: var(--mono); font-size: 11px; color: var(--chalk-3); }
 
 .campos { display: flex; gap: 8px; margin-bottom: 12px; }

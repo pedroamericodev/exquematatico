@@ -3,6 +3,7 @@ import { corDoTime } from "@/lib/campo";
 import type { Esquema } from "@/lib/esquemas";
 import { ARQUETIPOS_POR_CLASSE } from "@/lib/dominio";
 import { ehMarcacao, TIMES, type Estado, type Time, type Variacao } from "@/lib/quadro/estado";
+import IconeArquetipo from "./arquetipos";
 import { nomeDaEtapa } from "./Etapas";
 import { ROTULO_TIPO } from "./rotulos";
 
@@ -89,6 +90,12 @@ function PainelJogador({
         </span>
         <div>
           <div className="sel-papel-titulo">{jogador.papel}</div>
+          {proClubs && jogador.arquetipo && (
+            <div className="sel-arquetipo">
+              <IconeArquetipo arquetipo={jogador.arquetipo} tamanho={13} />
+              {jogador.arquetipo}
+            </div>
+          )}
           <div className="sel-coord">
             {jogador.em_campo ? `x ${jogador.x!.toFixed(1)}   y ${jogador.y!.toFixed(1)}` : "no banco"}
           </div>

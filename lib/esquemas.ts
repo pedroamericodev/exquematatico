@@ -176,6 +176,23 @@ export async function atualizarEsquema(
         orderBy: [asc(variacao.ordem), asc(variacao.id)],
       });
       variacoes = variacoesDaFormacao(dados.formacao, customs.map((c) => c.nome));
+      // A formação reposiciona os times, mas o arquétipo é do jogador: sem isto ele se perderia.
+      const antigos = await tx.query.variacao.findFirst({
+        where: and(eq(variacao.esquema_id, esquemaId), eq(variacao.chave, "padrao")),
+        with: { jogadores: { columns: { time: true, numero: true, arquetipo: true } } },
+      });
+      const porJogador = new Map(
+        (antigos?.jogadores ?? [])
+          .filter((j) => j.arquetipo)
+          .map((j) => [`${j.time}:${j.numero}`, j.arquetipo]),
+      );
+      if (porJogador.size) {
+        for (const v of variacoes) {
+          for (const j of v.jogadores) {
+            j.arquetipo = porJogador.get(`${j.time}:${j.numero}`) ?? null;
+          }
+        }
+      }
     }
     if (variacoes !== null) {
       await tx.delete(variacao).where(eq(variacao.esquema_id, esquemaId));

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { corDoTime, geometriaDaSeta, paraUnidades, tamanhoFicha } from "@/lib/campo";
+import { iconeDoArquetipo } from "./arquetipos";
 import {
   jogadorSelecionado,
   TIMES,
@@ -255,12 +256,36 @@ function Alcas({ e, acoes }: { e: Estado; acoes: AcoesCampo }) {
   return null;
 }
 
+/**
+ * Conteúdo do token: o glifo do arquétipo quando o Pro Clubs está ligado e o jogador tem um,
+ * senão o número da camisa. O número continua sendo o que identifica quem não tem arquétipo.
+ */
+function Miolo({ jogador, proClubs }: { jogador: Variacao["casa"][number]; proClubs: boolean }) {
+  const icone = proClubs ? iconeDoArquetipo(jogador.arquetipo) : null;
+  if (!icone) return <>{jogador.numero}</>;
+  return (
+    <svg
+      className="ficha-glifo"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {icone}
+    </svg>
+  );
+}
+
 export default function Campo({
   estado: e,
   campoRef,
   acoes,
   sobreposicao,
   animando = false,
+  proClubs = false,
 }: {
   estado: Estado;
   campoRef: React.RefObject<HTMLDivElement | null>;
@@ -269,6 +294,8 @@ export default function Campo({
   sobreposicao?: React.ReactNode;
   /** Reprodução da jogada: fichas, bola e notas deslizam até a posição nova. */
   animando?: boolean;
+  /** Modo Pro Clubs: quem tem arquétipo mostra o glifo dele no lugar do número. */
+  proClubs?: boolean;
 }) {
   const [ficha, setFicha] = useState(32);
   const v = e.variacao!;
@@ -360,12 +387,17 @@ export default function Campo({
                 }
                 tabIndex={0}
                 role="button"
-                aria-label={`${time === "casa" ? "Casa" : "Adversário"} número ${j.numero}, ${j.papel}`}
+                aria-label={
+                  `${time === "casa" ? "Casa" : "Adversário"} número ${j.numero}, ${j.papel}` +
+                  (proClubs && j.arquetipo ? `, ${j.arquetipo}` : "")
+                }
                 onPointerDown={(ev) => acoes.pressionarFicha(ev, time, i)}
                 onKeyDown={(ev) => acoes.teclaFicha(ev, time, i)}
               >
                 <span className="ficha-anel">
-                  <span className="ficha-miolo">{j.numero}</span>
+                  <span className="ficha-miolo">
+                    <Miolo jogador={j} proClubs={proClubs} />
+                  </span>
                 </span>
                 <span className="marca-inf"></span>
               </div>

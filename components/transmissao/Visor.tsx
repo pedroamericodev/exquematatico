@@ -58,6 +58,8 @@ export default function Visor({ token, ativa }: { token: string; ativa: boolean 
                 // Nenhum gesto altera o campo; gravar exigiria sessão de conta, que o visitante não tem.
                 acoes={SEM_ACOES}
                 animando={cena!.animando}
+                // A cena não traz o plano inteiro; o glifo aparece porque o arquétipo vem no jogador.
+                proClubs
                 sobreposicao={<Cursores pessoas={canal.pessoas} cursores={canal.cursores} euId={canal.eu?.id} />}
               />
             </div>

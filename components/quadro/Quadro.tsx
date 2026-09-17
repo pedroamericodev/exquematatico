@@ -794,6 +794,7 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
                     acoes={tocando === null ? acoesCampo : SEM_ACOES}
                     sobreposicao={transmissao.sobreposicao}
                     animando={animando}
+                    proClubs={esquema.pro_clubs}
                   />
                   {estado.quadros.length > 1 && (
                     <Reproducao

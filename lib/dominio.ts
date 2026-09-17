@@ -11,14 +11,15 @@ export const PAPEIS = ["usuario", "owner"] as const;
 export const MAX_ETAPAS = 8;
 
 /**
- * Arquétipos de Pro Clubs do EA FC 27, agrupados pela classe de posição do jogo.
- * Só valem com o modo Pro Clubs ligado no plano; fora dele o jogador não tem arquétipo.
+ * Arquétipos de Pro Clubs, agrupados pela classe de posição do jogo e nomeados como
+ * aparecem em português. Só valem com o modo Pro Clubs ligado; fora dele o jogador
+ * não tem arquétipo.
  */
 export const ARQUETIPOS_POR_CLASSE = {
-  Goleiro: ["Shot Stopper", "Sweeper Keeper"],
-  Defensor: ["Boss", "Progressor", "Marauder", "Disruptor"],
-  "Meio-campo": ["Maestro", "Creator", "Recycler", "Spark"],
-  Atacante: ["Finisher", "Target", "Magician"],
+  Goleiro: ["Barreira", "Goleiro Líbero"],
+  Defensor: ["Comandante", "Chefia", "Ambivalente"],
+  "Meio-campo": ["Mata-ataques", "Compasso", "Maestro", "Cérebro", "Gatilho"],
+  Atacante: ["O Bruxo", "A Capitã", "O Alvo"],
 } as const;
 
 export const ARQUETIPOS = Object.values(ARQUETIPOS_POR_CLASSE).flat();
