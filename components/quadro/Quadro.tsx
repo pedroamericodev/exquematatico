@@ -34,6 +34,7 @@ import {
   type Confirmacao,
   type DadosEsquema,
 } from "./Dialogos";
+import FichaPopover, { type AcoesFicha } from "./FichaPopover";
 import Inspector, { type AcoesInspector } from "./Inspector";
 import Menu from "./Menu";
 import Rail from "./Rail";
@@ -628,6 +629,49 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
     });
   }
 
+  /** Edição do jogador direto na ficha: cada ação mexe só no jogador aberto. */
+  function acoesDaFicha(time: Time, indice: number): AcoesFicha {
+    return {
+      definirArquetipo: (valor) =>
+        alterar((v) => {
+          v[time][indice].arquetipo = valor;
+        }),
+      definirNumero(valor) {
+        const jogador = estado.variacao![time][indice];
+        if (!Number.isInteger(valor) || valor < 1 || valor > 99) {
+          mostrarToast("O número deve ser um inteiro entre 1 e 99.");
+          return;
+        }
+        if (valor === jogador.numero) return;
+        if (estado.variacao![time].some((j, i) => i !== indice && j.numero === valor)) {
+          mostrarToast("Já existe um jogador com esse número neste time.");
+          return;
+        }
+        alterar((v) => {
+          v[time][indice].numero = valor;
+        });
+      },
+      definirPapel(valor) {
+        const texto = valor.trim().toUpperCase();
+        if (!texto || texto === estado.variacao![time][indice].papel) return;
+        alterar((v) => {
+          v[time][indice].papel = texto;
+        });
+      },
+      aoBanco: () =>
+        alterar((v) => {
+          Object.assign(v[time][indice], { em_campo: false, x: null, y: null });
+          return { selecao: null };
+        }),
+      excluir: () =>
+        alterar((v) => {
+          v[time].splice(indice, 1);
+          return { selecao: null };
+        }),
+      fechar: () => dispatch({ tipo: "limparSelecao" }),
+    };
+  }
+
   /** Botões do cabeçalho: abrem o drawer na aba pedida ou fecham se ela já está à vista. */
   function alternarAba(aba: Estado["aba"]) {
     const visivel = estado.inspectorAberto && (estado.selecao || estado.inspectorFixado);
@@ -773,6 +817,7 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
                 aoNovaEtapa={() => dispatch({ tipo: "novaEtapa" })}
                 aoExcluirEtapa={excluirEtapa}
                 aoAba={alternarAba}
+                aoRotulos={(rotulos) => dispatch({ tipo: "definir", valores: { rotulos } })}
                 aoSelecionarEsquema={selecionarEsquema}
                 aoNovoPlano={() => comDescarte(() => abrirDialogoEsquema(null))}
                 aoAcaoPlano={acaoPlano}
@@ -795,6 +840,15 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
                     sobreposicao={transmissao.sobreposicao}
                     animando={animando}
                     proClubs={esquema.pro_clubs}
+                    rotulos={estado.rotulos}
+                    popover={(time, indice) => (
+                      <FichaPopover
+                        jogador={estado.variacao![time][indice]}
+                        time={time}
+                        proClubs={esquema.pro_clubs}
+                        acoes={acoesDaFicha(time, indice)}
+                      />
+                    )}
                   />
                   {estado.quadros.length > 1 && (
                     <Reproducao

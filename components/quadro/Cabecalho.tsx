@@ -5,6 +5,13 @@ import Menu, { type ItemMenu } from "./Menu";
 import { GLIFO_TIPO, ROTULO_TIPO } from "./rotulos";
 
 type Aba = Estado["aba"];
+
+/** O que vai escrito sob cada ficha; entra no menu do plano como três opções exclusivas. */
+const ROTULOS: { valor: Estado["rotulos"]; nome: string }[] = [
+  { valor: "arquetipo", nome: "Rótulo: arquétipo" },
+  { valor: "papel", nome: "Rótulo: posição" },
+  { valor: "nenhum", nome: "Rótulo: nenhum" },
+];
 export type AcaoPlano = "recarregar" | "editar" | "duplicar" | "excluir";
 
 /**
@@ -20,6 +27,7 @@ export default function Cabecalho({
   aoNovaEtapa,
   aoExcluirEtapa,
   aoAba,
+  aoRotulos,
   aoSelecionarEsquema,
   aoNovoPlano,
   aoAcaoPlano,
@@ -35,6 +43,7 @@ export default function Cabecalho({
   aoNovaEtapa: () => void;
   aoExcluirEtapa: () => void;
   aoAba: (aba: Aba) => void;
+  aoRotulos: (valor: Estado["rotulos"]) => void;
   aoSelecionarEsquema: (id: number) => void;
   aoNovoPlano: () => void;
   aoAcaoPlano: (acao: AcaoPlano) => void;
@@ -56,6 +65,11 @@ export default function Cabecalho({
     { rotulo: "Editar dados", aoEscolher: () => aoAcaoPlano("editar") },
     { rotulo: "Duplicar plano", aoEscolher: () => aoAcaoPlano("duplicar") },
     { rotulo: "Recarregar salvo", aoEscolher: () => aoAcaoPlano("recarregar") },
+    ...ROTULOS.filter((r) => r.valor !== "arquetipo" || esquema.pro_clubs).map((r) => ({
+      rotulo: r.nome,
+      ativo: e.rotulos === r.valor,
+      aoEscolher: () => aoRotulos(r.valor),
+    })),
     { rotulo: "Excluir plano", perigo: true, aoEscolher: () => aoAcaoPlano("excluir") },
   ];
 

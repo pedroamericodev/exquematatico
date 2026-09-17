@@ -55,6 +55,8 @@ export type Estado = {
   inspectorAberto: boolean;
   inspectorFixado: boolean;
   aba: "contexto" | "banco";
+  /** Texto sob as fichas do campo. */
+  rotulos: "arquetipo" | "papel" | "nenhum";
 };
 
 export const estadoInicial: Estado = {
@@ -79,6 +81,7 @@ export const estadoInicial: Estado = {
   inspectorAberto: false,
   inspectorFixado: false,
   aba: "contexto",
+  rotulos: "arquetipo",
 };
 
 export type Acao =
@@ -180,6 +183,8 @@ function alterar(e: Estado, mutar: (v: Variacao) => Partial<Estado> | void): Est
 }
 
 function selecionar(e: Estado, camada: Camada, indice: number): Estado {
+  // Jogador edita no popover da própria ficha; o resto continua indo para o drawer.
+  if (ehTime(camada)) return { ...e, selecao: { camada, indice } };
   return { ...e, selecao: { camada, indice }, inspectorAberto: true, aba: "contexto" };
 }
 

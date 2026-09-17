@@ -13,6 +13,8 @@ import {
   type Variacao,
 } from "@/lib/quadro/estado";
 
+export type Rotulos = "arquetipo" | "papel" | "nenhum";
+
 type Ponteiro = React.PointerEvent<Element>;
 type Tecla = React.KeyboardEvent<Element>;
 
@@ -279,6 +281,13 @@ function Miolo({ jogador, proClubs }: { jogador: Variacao["casa"][number]; proCl
   );
 }
 
+/** Rótulo sob a ficha. Com Pro Clubs, o arquétipo ocupa o lugar do papel. */
+function rotuloDe(jogador: Variacao["casa"][number], proClubs: boolean, rotulos: Rotulos) {
+  if (rotulos === "nenhum") return null;
+  if (rotulos === "arquetipo" && proClubs && jogador.arquetipo) return jogador.arquetipo;
+  return jogador.papel;
+}
+
 export default function Campo({
   estado: e,
   campoRef,
@@ -286,6 +295,8 @@ export default function Campo({
   sobreposicao,
   animando = false,
   proClubs = false,
+  rotulos = "arquetipo",
+  popover,
 }: {
   estado: Estado;
   campoRef: React.RefObject<HTMLDivElement | null>;
@@ -296,6 +307,10 @@ export default function Campo({
   animando?: boolean;
   /** Modo Pro Clubs: quem tem arquétipo mostra o glifo dele no lugar do número. */
   proClubs?: boolean;
+  /** Texto sob a ficha: nome do arquétipo, papel tático, ou nenhum. */
+  rotulos?: Rotulos;
+  /** Editor ancorado na ficha selecionada. */
+  popover?: (time: Time, indice: number) => React.ReactNode;
 }) {
   const [ficha, setFicha] = useState(32);
   const v = e.variacao!;
@@ -401,7 +416,21 @@ export default function Campo({
                 </span>
                 <span className="marca-inf"></span>
               </div>
-              <span className="ficha-papel">{j.papel}</span>
+              {rotuloDe(j, proClubs, rotulos) && (
+                <span className="ficha-papel">{rotuloDe(j, proClubs, rotulos)}</span>
+              )}
+              {/* Perto da borda o popover vira para dentro do campo, que recorta o que passa. */}
+              {selecionada && (
+                <div
+                  className={
+                    "popover-ancora" +
+                    (j.y! > 58 ? " popover-acima" : "") +
+                    (j.x! > 78 ? " popover-esquerda" : j.x! < 22 ? " popover-direita" : "")
+                  }
+                >
+                  {popover?.(time, i)}
+                </div>
+              )}
             </div>
           );
         }),

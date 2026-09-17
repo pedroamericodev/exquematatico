@@ -1013,6 +1013,86 @@ textarea { height: auto; padding: 8px 10px; line-height: 1.6; resize: vertical; 
 
 .secao-acoes { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 0 -8px; }
 
+/* ---- editor do jogador ancorado na ficha ---- */
+/* A âncora posiciona; o popover só desenha. Assim o flip perto da borda é só troca de classe. */
+.popover-ancora { position: absolute; left: 50%; top: 100%; z-index: 140; width: 0; height: 0; }
+.popover-acima { top: auto; bottom: 100%; }
+.ficha-popover {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 232px;
+  padding: 8px;
+  transform: translateX(-50%);
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.6);
+  cursor: default;
+  animation: descida 0.1s ease-out;
+}
+.popover-acima .ficha-popover { top: auto; bottom: 10px; }
+.popover-esquerda .ficha-popover { transform: translateX(-100%); }
+.popover-direita .ficha-popover { transform: none; }
+.popover-topo { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.popover-disco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.popover-papel { flex: 1 1 auto; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; }
+.popover-fechar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  background: transparent;
+  color: var(--chalk-3);
+  cursor: pointer;
+}
+.popover-fechar:hover { color: var(--chalk); }
+
+.popover-grade { display: flex; flex-direction: column; gap: 6px; }
+.popover-classe { display: flex; align-items: center; gap: 8px; }
+.popover-classe-nome {
+  flex: 0 0 52px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--chalk-3);
+}
+.popover-icones { display: flex; flex-wrap: wrap; gap: 2px; }
+.popover-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--chalk-3);
+  cursor: pointer;
+  transition: color 0.1s, background 0.1s, border-color 0.1s;
+}
+.popover-icone:hover { color: var(--chalk); background: var(--raise); }
+.popover-icone-ativo, .popover-icone-ativo:hover { color: var(--casa); border-color: var(--casa); background: var(--raise); }
+
+.popover-avancado { display: flex; gap: 8px; margin-top: 8px; }
+.popover-avancado .rotulo { margin-bottom: 4px; font-size: 10px; }
+.popover-avancado input { height: 28px; font-size: 12px; }
+
+.popover-acoes { display: flex; align-items: center; gap: 2px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.popover-acoes .btn-mini { padding: 0 8px; font-size: 11px; }
+.popover-excluir { margin-left: auto; color: var(--alerta-texto); }
+.popover-excluir:hover { background: var(--alerta-fundo); color: var(--alerta-texto); }
+
 /* ---- modais ---- */
 .dialogo {
   width: 100%;

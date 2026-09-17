@@ -403,7 +403,9 @@ function Corpo({ e, esquema, acoes }: { e: Estado; esquema: Esquema; acoes: Acoe
   const s = e.selecao;
   const v = e.variacao!;
   if (!s) return <PainelPlano e={e} esquema={esquema} />;
+  // Quem está em campo edita no popover da ficha; aqui só o reserva, que não tem ficha.
   if (s.camada === "casa" || s.camada === "visitante") {
+    if (v[s.camada][s.indice]?.em_campo) return <PainelPlano e={e} esquema={esquema} />;
     return <PainelJogador v={v} time={s.camada} indice={s.indice} proClubs={esquema.pro_clubs} acoes={acoes} />;
   }
   if (s.camada === "bola") return <PainelBola v={v} acoes={acoes} />;
