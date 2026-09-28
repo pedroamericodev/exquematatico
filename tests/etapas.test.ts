@@ -11,6 +11,7 @@ const jogador = (numero: number, x: number | null, y: number | null) => ({
   numero,
   papel: "MEI",
   arquetipo: null,
+  nome: null,
   em_campo: x !== null,
   x,
   y,
@@ -71,8 +72,8 @@ describe("sincronizar", () => {
 
     const [inicio, etapa] = sincronizar(quadros, 1, editado);
     assert.deepEqual(etapa, editado);
-    assert.deepEqual(inicio.casa[0], { numero: 1, papel: "GOL", arquetipo: null, em_campo: true, x: 10, y: 50 });
-    assert.deepEqual(inicio.casa[1], { numero: 9, papel: "MEI", arquetipo: null, em_campo: false, x: null, y: null });
+    assert.deepEqual(inicio.casa[0], { numero: 1, papel: "GOL", arquetipo: null, nome: null, em_campo: true, x: 10, y: 50 });
+    assert.deepEqual(inicio.casa[1], { numero: 9, papel: "MEI", arquetipo: null, nome: null, em_campo: false, x: null, y: null });
     assert.deepEqual(inicio.desenhos, variacao.desenhos);
   });
 

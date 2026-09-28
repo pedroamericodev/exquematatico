@@ -1043,7 +1043,7 @@ textarea { height: auto; padding: 8px 10px; line-height: 1.6; resize: vertical; 
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.popover-papel {
+.popover-nome {
   flex: 1 1 auto;
   min-width: 0;
   height: 24px;
@@ -1056,8 +1056,9 @@ textarea { height: auto; padding: 8px 10px; line-height: 1.6; resize: vertical; 
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.popover-papel:hover { border-color: var(--line-2); }
-.popover-papel:focus { border-color: var(--casa); background: var(--raise); outline: none; }
+.popover-nome:hover { border-color: var(--line-2); }
+.popover-nome::placeholder { color: var(--chalk-3); }
+.popover-nome:focus { border-color: var(--casa); background: var(--raise); outline: none; }
 .popover-fechar {
   display: flex;
   align-items: center;

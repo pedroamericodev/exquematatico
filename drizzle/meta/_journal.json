@@ -43,6 +43,13 @@
       "when": 1789657593477,
       "tag": "0005_pro_clubs",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1790563703724,
+      "tag": "0006_jogador_nome",
+      "breakpoints": true
     }
   ]
 }

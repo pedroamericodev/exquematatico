@@ -594,7 +594,7 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
         return;
       }
       alterar((v) => {
-        v[time].push({ numero, papel: "RES", arquetipo: null, em_campo: false, x: null, y: null });
+        v[time].push({ numero, papel: "RES", arquetipo: null, nome: null, em_campo: false, x: null, y: null });
       });
       mostrarToast("Jogador no banco");
     },
@@ -631,6 +631,7 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
           numero: alvo.numero,
           papel: alvo.papel,
           arquetipo: null,
+          nome: null,
           em_campo: true,
           x: alvo.x,
           y: alvo.y,
@@ -661,6 +662,13 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
           v[time][indice].numero = valor;
         });
       },
+      definirNome(valor) {
+        const texto = valor.trim() || null;
+        if (texto === (estado.variacao![time][indice].nome ?? null)) return;
+        alterar((v) => {
+          v[time][indice].nome = texto;
+        });
+      },
       definirPapel(valor) {
         const texto = valor.trim().toUpperCase();
         if (!texto || texto === estado.variacao![time][indice].papel) return;
@@ -686,7 +694,7 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
     return (
       <FichaPopover
         // Uma instância por jogador: os campos de texto partem do valor dele.
-        key={`${time}-${indice}-${jogador.papel}`}
+        key={`${time}-${indice}-${jogador.nome}-${jogador.papel}`}
         jogador={jogador}
         time={time}
         proClubs={esquemaAtual(estado)!.pro_clubs}

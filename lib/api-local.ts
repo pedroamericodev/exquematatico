@@ -36,6 +36,7 @@ export function criarApiLocal(): ApiQuadro {
           numero: j.numero,
           papel: j.papel,
           arquetipo: j.arquetipo ?? null,
+          nome: j.nome ?? null,
           em_campo: j.em_campo ?? true,
           x: j.x ?? null,
           y: j.y ?? null,
@@ -92,19 +93,23 @@ export function criarApiLocal(): ApiQuadro {
       const validado = validarEsquema(validarForma(EsquemaIn, dados));
       if (validado.formacao !== esquema.formacao) {
         const nomesCustom = esquema.variacoes.filter((v) => v.chave === "custom").map((v) => v.nome);
-        // A formação reposiciona os times, mas o arquétipo é do jogador: sem isto ele se perderia.
+        // A formação reposiciona os times, mas arquétipo e nome são do jogador: sem isto se perderiam.
         const padrao = esquema.variacoes.find((v) => v.chave === "padrao");
         const porJogador = new Map(
           TIMES.flatMap((time) =>
             (padrao?.[time] ?? [])
-              .filter((j) => j.arquetipo)
-              .map((j) => [`${time}:${j.numero}`, j.arquetipo] as const),
+              .filter((j) => j.arquetipo || j.nome)
+              .map((j) => [`${time}:${j.numero}`, j] as const),
           ),
         );
         esquema.variacoes = variacoesDaFormacao(validado.formacao, nomesCustom).map((v) => {
           const nova = paraVariacao(v);
           for (const time of TIMES) {
-            for (const j of nova[time]) j.arquetipo = porJogador.get(`${time}:${j.numero}`) ?? null;
+            for (const j of nova[time]) {
+              const antigo = porJogador.get(`${time}:${j.numero}`);
+              j.arquetipo = antigo?.arquetipo ?? null;
+              j.nome = antigo?.nome ?? null;
+            }
           }
           return nova;
         });

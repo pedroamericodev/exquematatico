@@ -24,6 +24,8 @@ export const ARQUETIPOS_POR_CLASSE = {
 
 export const ARQUETIPOS = Object.values(ARQUETIPOS_POR_CLASSE).flat();
 export const MAX_ARQUETIPO = 24;
+/** Nome de quem joga na posição, como o apelido no Pro Clubs. */
+export const MAX_NOME_JOGADOR = 16;
 
 /** Situações de bola parada que uma variação nova pode partir. */
 export const SITUACOES = ["escanteio_e", "escanteio_d", "personalizada"] as const;

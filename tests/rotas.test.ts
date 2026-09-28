@@ -311,6 +311,19 @@ describe("rotas de variação", () => {
     assert.equal(salva.anotacoes[0].texto, "Troca de lado");
   });
 
+  test("grava o nome do jogador, e trocar a formação o mantém", async () => {
+    const base = esquema.variacoes[0];
+    const casa = base.casa.map((j, i) => (i === 0 ? { ...j, nome: "  Pedronly " } : j));
+    const r = await req("PUT", `/api/esquemas/${esquema.id}/variacoes/${variacaoId}`, { ...base, casa });
+    assert.equal(r.status, 200, r.texto);
+    const numero = base.casa[0].numero;
+    assert.equal(r.corpo.variacoes[0].casa.find((j) => j.numero === numero)!.nome, "Pedronly");
+
+    const trocada = await req("PUT", `/api/esquemas/${esquema.id}`, esquemaValido({ formacao: "4-4-2" }));
+    assert.equal(trocada.status, 200, trocada.texto);
+    assert.equal(trocada.corpo.variacoes[0].casa.find((j) => j.numero === numero)?.nome, "Pedronly");
+  });
+
   test("grava as etapas da jogada, e duplicar leva junto", async () => {
     const base = esquema.variacoes[0];
     const titular = base.casa.find((j) => j.em_campo)!;
@@ -746,7 +759,7 @@ describe("transmissão ao vivo", () => {
       plano: "Saída de bola",
       variacao: {
         nome: "Padrão",
-        casa: [{ numero: 9, papel: "ATA", arquetipo: null, em_campo: true, x: 60, y: 40 }],
+        casa: [{ numero: 9, papel: "ATA", arquetipo: null, nome: null, em_campo: true, x: 60, y: 40 }],
         visitante: [],
         bola: { x: 50, y: 50 },
         desenhos: [{ tipo: "passe", x1: 10, y1: 10, x2: 20, y2: 20 }],

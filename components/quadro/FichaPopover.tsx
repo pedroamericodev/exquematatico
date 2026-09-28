@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ARQUETIPOS_POR_CLASSE } from "@/lib/dominio";
+import { ARQUETIPOS_POR_CLASSE, MAX_NOME_JOGADOR } from "@/lib/dominio";
 import type { Time, Variacao } from "@/lib/quadro/estado";
 import IconeArquetipo from "./arquetipos";
 
@@ -7,6 +7,7 @@ export type AcoesFicha = {
   definirArquetipo: (valor: string | null) => void;
   definirNumero: (valor: number) => void;
   definirPapel: (valor: string) => void;
+  definirNome: (valor: string) => void;
   aoBanco: () => void;
   excluir: () => void;
   fechar: () => void;
@@ -14,7 +15,7 @@ export type AcoesFicha = {
 
 /**
  * Edição do jogador num painel no canto do campo, do lado oposto ao da ficha, para não cobrir a
- * jogada. O papel se renomeia no próprio título; o número, que quase nunca muda, fica em Avançado.
+ * jogada. O nome se edita no próprio título; número e papel, que quase nunca mudam, em Avançado.
  */
 export default function FichaPopover({
   jogador,
@@ -59,12 +60,13 @@ export default function FichaPopover({
       <div className="popover-topo">
         <span className={`popover-disco banco-disco-${time}`}>{jogador.numero}</span>
         <input
-          className="popover-papel"
-          aria-label="Papel"
-          title="Renomear o papel"
-          maxLength={12}
-          defaultValue={jogador.papel}
-          onBlur={(ev) => acoes.definirPapel(ev.target.value)}
+          className="popover-nome"
+          aria-label="Nome do jogador"
+          title="Nome que aparece sob a ficha"
+          placeholder={jogador.papel}
+          maxLength={MAX_NOME_JOGADOR}
+          defaultValue={jogador.nome ?? ""}
+          onBlur={(ev) => acoes.definirNome(ev.target.value)}
           onKeyDown={(ev) => {
             if (ev.key === "Enter") ev.currentTarget.blur();
           }}
@@ -111,6 +113,15 @@ export default function FichaPopover({
               max="99"
               defaultValue={jogador.numero}
               onBlur={(ev) => acoes.definirNumero(Number(ev.target.value))}
+            />
+          </label>
+          <label className="campo-papel">
+            <span className="rotulo">Papel</span>
+            <input
+              type="text"
+              maxLength={12}
+              defaultValue={jogador.papel}
+              onBlur={(ev) => acoes.definirPapel(ev.target.value)}
             />
           </label>
         </div>

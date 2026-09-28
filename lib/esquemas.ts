@@ -55,7 +55,16 @@ async function gravarVariacoes(tx: Transacao, esquemaId: number, variacoes: Vari
   }
 }
 
-const COLUNAS_JOGADOR = { time: true, numero: true, papel: true, arquetipo: true, em_campo: true, x: true, y: true } as const;
+const COLUNAS_JOGADOR = {
+  time: true,
+  numero: true,
+  papel: true,
+  arquetipo: true,
+  nome: true,
+  em_campo: true,
+  x: true,
+  y: true,
+} as const;
 const COLUNAS_DESENHO = { tipo: true, x1: true, y1: true, x2: true, y2: true } as const;
 const COLUNAS_ZONA = { time: true, x: true, y: true, largura: true, altura: true } as const;
 const COLUNAS_ANOTACAO = { texto: true, x: true, y: true } as const;
@@ -94,7 +103,7 @@ function montarEsquema(e: EsquemaLido) {
       const doTime = (time: Time) =>
         v.jogadores
           .filter((j) => j.time === time)
-          .map(({ numero, papel, arquetipo, em_campo, x, y }) => ({ numero, papel, arquetipo, em_campo, x, y }));
+          .map(({ numero, papel, arquetipo, nome, em_campo, x, y }) => ({ numero, papel, arquetipo, nome, em_campo, x, y }));
       return {
         id: v.id,
         chave: v.chave,
@@ -176,20 +185,20 @@ export async function atualizarEsquema(
         orderBy: [asc(variacao.ordem), asc(variacao.id)],
       });
       variacoes = variacoesDaFormacao(dados.formacao, customs.map((c) => c.nome));
-      // A formação reposiciona os times, mas o arquétipo é do jogador: sem isto ele se perderia.
+      // A formação reposiciona os times, mas arquétipo e nome são do jogador: sem isto se perderiam.
       const antigos = await tx.query.variacao.findFirst({
         where: and(eq(variacao.esquema_id, esquemaId), eq(variacao.chave, "padrao")),
-        with: { jogadores: { columns: { time: true, numero: true, arquetipo: true } } },
+        with: { jogadores: { columns: { time: true, numero: true, arquetipo: true, nome: true } } },
       });
       const porJogador = new Map(
-        (antigos?.jogadores ?? [])
-          .filter((j) => j.arquetipo)
-          .map((j) => [`${j.time}:${j.numero}`, j.arquetipo]),
+        (antigos?.jogadores ?? []).filter((j) => j.arquetipo || j.nome).map((j) => [`${j.time}:${j.numero}`, j]),
       );
       if (porJogador.size) {
         for (const v of variacoes) {
           for (const j of v.jogadores) {
-            j.arquetipo = porJogador.get(`${j.time}:${j.numero}`) ?? null;
+            const antigo = porJogador.get(`${j.time}:${j.numero}`);
+            j.arquetipo = antigo?.arquetipo ?? null;
+            j.nome = antigo?.nome ?? null;
           }
         }
       }

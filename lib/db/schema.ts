@@ -131,6 +131,8 @@ export const jogador = pgTable(
     papel: text().notNull(),
     /** Arquétipo de Pro Clubs; null fora do modo. */
     arquetipo: text(),
+    /** Nome de quem joga na posição; null mostra papel ou arquétipo. */
+    nome: text(),
     em_campo: boolean().notNull().default(true),
     x: doublePrecision(),
     y: doublePrecision(),

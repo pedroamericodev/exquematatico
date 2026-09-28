@@ -1,7 +1,7 @@
 // Camada de forma e tipo, equivalente aos modelos Pydantic do MVP: roda antes das regras de
 // negócio de esquemas.ts e produz a mesma mensagem "Payload inválido em '<campo>': <motivo>.".
 import { z } from "zod";
-import { CHAVES, MAX_ARQUETIPO, SITUACOES, TIMES, TIMES_ZONA, TIPOS, TIPOS_DESENHO } from "./dominio";
+import { CHAVES, MAX_ARQUETIPO, MAX_NOME_JOGADOR, SITUACOES, TIMES, TIMES_ZONA, TIPOS, TIPOS_DESENHO } from "./dominio";
 
 export class ErroValidacao extends Error {}
 
@@ -11,6 +11,7 @@ const Jogador = z.object({
   numero: z.int().min(1).max(99),
   papel: z.string().min(1).max(12),
   arquetipo: z.string().min(1).max(MAX_ARQUETIPO).nullable().default(null),
+  nome: z.string().max(MAX_NOME_JOGADOR).nullable().default(null),
   em_campo: z.boolean().default(true),
   x: coordenada.nullable().default(null),
   y: coordenada.nullable().default(null),

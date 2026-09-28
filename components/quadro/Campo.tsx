@@ -281,9 +281,10 @@ function Miolo({ jogador, proClubs }: { jogador: Variacao["casa"][number]; proCl
   );
 }
 
-/** Rótulo sob a ficha. Com Pro Clubs, o arquétipo ocupa o lugar do papel. */
+/** Rótulo sob a ficha: o nome de quem joga, quando há; senão o arquétipo (Pro Clubs) ou o papel. */
 function rotuloDe(jogador: Variacao["casa"][number], proClubs: boolean, rotulos: Rotulos) {
   if (rotulos === "nenhum") return null;
+  if (jogador.nome) return jogador.nome;
   if (rotulos === "arquetipo" && proClubs && jogador.arquetipo) return jogador.arquetipo;
   return jogador.papel;
 }
@@ -400,7 +401,7 @@ export default function Campo({
                 tabIndex={0}
                 role="button"
                 aria-label={
-                  `${time === "casa" ? "Casa" : "Adversário"} número ${j.numero}, ${j.papel}` +
+                  `${time === "casa" ? "Casa" : "Adversário"} número ${j.numero}, ${j.nome ? `${j.nome}, ` : ""}${j.papel}` +
                   (proClubs && j.arquetipo ? `, ${j.arquetipo}` : "")
                 }
                 onPointerDown={(ev) => acoes.pressionarFicha(ev, time, i)}
