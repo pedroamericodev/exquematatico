@@ -693,8 +693,8 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
   function painelDaFicha({ time, indice, jogador }: { time: Time; indice: number; jogador: Jogador }) {
     return (
       <FichaPopover
-        // Uma instância por jogador: os campos de texto partem do valor dele.
-        key={`${time}-${indice}-${jogador.nome}-${jogador.papel}`}
+        // Uma instância por jogador: trocar de ficha fecha o que estava em edição na anterior.
+        key={`${time}-${indice}`}
         jogador={jogador}
         time={time}
         proClubs={esquemaAtual(estado)!.pro_clubs}

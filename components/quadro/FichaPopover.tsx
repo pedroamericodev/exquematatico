@@ -13,6 +13,50 @@ export type AcoesFicha = {
   fechar: () => void;
 };
 
+type PropsEntrada = Omit<React.InputHTMLAttributes<HTMLInputElement>, "defaultValue" | "onChange" | "onBlur"> & {
+  valor: string;
+  gravar: (valor: string) => void;
+};
+
+/**
+ * Campo de texto que grava ao sair dele, no Enter e também quando o painel fecha no meio da
+ * digitação: o clique fora fecha o painel no pointerdown, antes do blur, e o texto se perderia.
+ */
+function Entrada({ valor, gravar, ...props }: PropsEntrada) {
+  const rascunho = useRef<string | null>(null);
+  const gravarAtual = useRef(gravar);
+
+  useEffect(() => {
+    gravarAtual.current = gravar;
+  });
+
+  useEffect(
+    () => () => {
+      if (rascunho.current !== null) gravarAtual.current(rascunho.current);
+    },
+    [],
+  );
+
+  return (
+    <input
+      {...props}
+      // Muda o valor gravado (outro jogador, desfazer), o campo recomeça dele.
+      key={valor}
+      defaultValue={valor}
+      onChange={(ev) => {
+        rascunho.current = ev.target.value;
+      }}
+      onBlur={(ev) => {
+        rascunho.current = null;
+        gravar(ev.target.value);
+      }}
+      onKeyDown={(ev) => {
+        if (ev.key === "Enter") ev.currentTarget.blur();
+      }}
+    />
+  );
+}
+
 /**
  * Edição do jogador num painel no canto do campo, do lado oposto ao da ficha, para não cobrir a
  * jogada. O nome se edita no próprio título; número e papel, que quase nunca mudam, em Avançado.
@@ -59,17 +103,14 @@ export default function FichaPopover({
     >
       <div className="popover-topo">
         <span className={`popover-disco banco-disco-${time}`}>{jogador.numero}</span>
-        <input
+        <Entrada
           className="popover-nome"
           aria-label="Nome do jogador"
           title="Nome que aparece sob a ficha"
           placeholder={jogador.papel}
           maxLength={MAX_NOME_JOGADOR}
-          defaultValue={jogador.nome ?? ""}
-          onBlur={(ev) => acoes.definirNome(ev.target.value)}
-          onKeyDown={(ev) => {
-            if (ev.key === "Enter") ev.currentTarget.blur();
-          }}
+          valor={jogador.nome ?? ""}
+          gravar={acoes.definirNome}
         />
         <button type="button" className="popover-fechar" aria-label="Fechar" onClick={acoes.fechar}>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -107,22 +148,11 @@ export default function FichaPopover({
         <div className="popover-avancado">
           <label className="campo-numero">
             <span className="rotulo">Número</span>
-            <input
-              type="number"
-              min="1"
-              max="99"
-              defaultValue={jogador.numero}
-              onBlur={(ev) => acoes.definirNumero(Number(ev.target.value))}
-            />
+            <Entrada type="number" min="1" max="99" valor={String(jogador.numero)} gravar={(v) => acoes.definirNumero(Number(v))} />
           </label>
           <label className="campo-papel">
             <span className="rotulo">Papel</span>
-            <input
-              type="text"
-              maxLength={12}
-              defaultValue={jogador.papel}
-              onBlur={(ev) => acoes.definirPapel(ev.target.value)}
-            />
+            <Entrada type="text" maxLength={12} valor={jogador.papel} gravar={acoes.definirPapel} />
           </label>
         </div>
       )}
