@@ -65,7 +65,7 @@ const COLUNAS_JOGADOR = {
   x: true,
   y: true,
 } as const;
-const COLUNAS_DESENHO = { tipo: true, x1: true, y1: true, x2: true, y2: true } as const;
+const COLUNAS_DESENHO = { tipo: true, x1: true, y1: true, x2: true, y2: true, pontos: true } as const;
 const COLUNAS_ZONA = { time: true, x: true, y: true, largura: true, altura: true } as const;
 const COLUNAS_ANOTACAO = { texto: true, x: true, y: true } as const;
 

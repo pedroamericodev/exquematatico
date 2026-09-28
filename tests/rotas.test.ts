@@ -311,6 +311,16 @@ describe("rotas de variação", () => {
     assert.equal(salva.anotacoes[0].texto, "Troca de lado");
   });
 
+  test("grava o traço livre com os pontos; sem pontos é recusado", async () => {
+    const livre = { tipo: "livre", x1: 10, y1: 10, x2: 30, y2: 12, pontos: [10, 10, 20, 15, 30, 12] };
+    const caminho = `/api/esquemas/${esquema.id}/variacoes/${variacaoId}`;
+    const r = await req("PUT", caminho, { nome: "Padrão", desenhos: [livre] });
+    assert.equal(r.status, 200, r.texto);
+    assert.deepEqual(r.corpo.variacoes.find((v) => v.id === variacaoId)!.desenhos, [livre]);
+    const semPontos = await req("PUT", caminho, { nome: "Padrão", desenhos: [{ ...livre, pontos: [10, 10] }] });
+    assert.equal(semPontos.status, 400);
+  });
+
   test("grava o nome do jogador, e trocar a formação o mantém", async () => {
     const base = esquema.variacoes[0];
     const casa = base.casa.map((j, i) => (i === 0 ? { ...j, nome: "  Pedronly " } : j));
@@ -331,7 +341,7 @@ describe("rotas de variação", () => {
       {
         bola: { x: 60, y: 40 },
         posicoes: [{ time: "casa", numero: titular.numero, x: 70, y: 45 }],
-        desenhos: [{ tipo: "passe", x1: 50, y1: 50, x2: 60, y2: 40 }],
+        desenhos: [{ tipo: "passe", x1: 50, y1: 50, x2: 60, y2: 40, pontos: null }],
         zonas: [{ time: "neutra", x: 60, y: 20, largura: 20, altura: 30 }],
         anotacoes: [{ texto: "Chute", x: 80, y: 30 }],
       },
@@ -762,7 +772,7 @@ describe("transmissão ao vivo", () => {
         casa: [{ numero: 9, papel: "ATA", arquetipo: null, nome: null, em_campo: true, x: 60, y: 40 }],
         visitante: [],
         bola: { x: 50, y: 50 },
-        desenhos: [{ tipo: "passe", x1: 10, y1: 10, x2: 20, y2: 20 }],
+        desenhos: [{ tipo: "passe", x1: 10, y1: 10, x2: 20, y2: 20, pontos: null }],
         zonas: [],
         anotacoes: [{ texto: "Pressão", x: 30, y: 30 }],
       },

@@ -1,7 +1,7 @@
 # ExquemaTatico
 
 Quadro tático de futebol digital. O usuário monta esquemas, posiciona os dois times num campo
-arrastando fichas, desenha setas de movimentação e passe, zonas e notas, e salva numa
+arrastando fichas, desenha setas de movimentação e passe, traço livre, zonas e notas, e salva numa
 biblioteca pessoal.
 
 Port do MVP acadêmico (Flask + SQLite + JavaScript puro) para uma aplicação única em Next.js e

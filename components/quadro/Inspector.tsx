@@ -60,7 +60,8 @@ function rotuloContexto(e: Estado): { texto: string; cor: string } {
   if (s.camada === "bola") return { texto: "Bola", cor: "var(--chalk)" };
   if (s.camada === "desenhos") {
     const d = v.desenhos[s.indice];
-    return { texto: d && d.tipo === "passe" ? "Passe" : "Movimentação", cor: "var(--chalk)" };
+    const texto = d?.tipo === "passe" ? "Passe" : d?.tipo === "livre" ? "Desenho livre" : "Movimentação";
+    return { texto, cor: "var(--chalk)" };
   }
   if (s.camada === "zonas") return { texto: "Zona", cor: corDoTime(v.zonas[s.indice]?.time ?? "neutra") };
   return { texto: "Nota", cor: "var(--chalk)" };

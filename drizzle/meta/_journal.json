@@ -50,6 +50,13 @@
       "when": 1790563703724,
       "tag": "0006_jogador_nome",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1790563951796,
+      "tag": "0007_desenho_livre",
+      "breakpoints": true
     }
   ]
 }

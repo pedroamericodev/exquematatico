@@ -305,7 +305,7 @@ export function paraPayload(v: VariacaoNova) {
     casa: doTime("casa"),
     visitante: doTime("visitante"),
     bola: { x: v.bola_x, y: v.bola_y },
-    desenhos: v.desenhos,
+    desenhos: v.desenhos.map((d) => ({ ...d, pontos: d.pontos ?? null })),
     zonas: v.zonas,
     anotacoes: v.anotacoes,
     etapas: v.etapas,

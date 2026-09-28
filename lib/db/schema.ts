@@ -156,6 +156,8 @@ export const desenho = pgTable(
     y1: doublePrecision().notNull(),
     x2: doublePrecision().notNull(),
     y2: doublePrecision().notNull(),
+    /** Traço livre: x e y alternados, em % do campo. x1..y2 guardam o primeiro e o último ponto. */
+    pontos: jsonb().$type<number[]>(),
     ordem: integer().notNull().default(0),
   },
   (t) => [

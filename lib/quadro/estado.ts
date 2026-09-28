@@ -1,7 +1,7 @@
 // Estado do quadro e todas as transições. Reducer puro: nunca muta o estado recebido.
 // `variacao` é a cópia de trabalho; só o Salvar a envia para a API.
-import { alinharNaGrade, dentroDoGramado, fixar, JOGO, limitar, type Ponto } from "../campo";
-import { MAX_ETAPAS } from "../dominio";
+import { dentroDoGramado, fixar, JOGO, limitar, type Ponto } from "../campo";
+import { MAX_ETAPAS, MAX_PONTOS_LIVRE } from "../dominio";
 import type { Esquema } from "../esquemas";
 import { quadrosDe, sincronizar, type Quadro } from "./etapas";
 
@@ -12,11 +12,19 @@ export type Jogador = Variacao["casa"][number];
 export type Time = "casa" | "visitante";
 export type CamadaMarcacao = "desenhos" | "zonas" | "anotacoes";
 export type Camada = Time | "bola" | CamadaMarcacao;
-export type Ferramenta = "select" | "bola" | "mov" | "passe" | "zona" | "texto";
+export type Ferramenta = "select" | "bola" | "mov" | "passe" | "livre" | "zona" | "texto";
 export type Selecao = { camada: Camada; indice: number };
 export type SubArrasto = "mover" | "a" | "b" | "no" | "ne" | "so" | "se";
 export type Arrasto = Selecao & { sub?: SubArrasto; dx?: number; dy?: number };
-export type Previa = { tipo: "mov" | "passe" | "zona"; x1: number; y1: number; x2: number; y2: number };
+export type Previa = {
+  tipo: "mov" | "passe" | "livre" | "zona";
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  /** Traço livre em curso: x e y alternados. */
+  pontos?: number[];
+};
 /** Medidas do campo na tela que a ancoragem das setas precisa: raio em % da largura e altura/largura. */
 export type Geometria = { raio: number; proporcao: number };
 
@@ -25,6 +33,25 @@ export const MARCACOES: CamadaMarcacao[] = ["desenhos", "zonas", "anotacoes"];
 export const MAX_EM_CAMPO = 11;
 const MAX_HISTORICO = 80;
 const ZONA_MIN = { largura: 2, altura: 2.5 };
+// Distância mínima, em % do campo, entre dois pontos capturados do traço livre.
+const PASSO_LIVRE = 0.5;
+
+type Desenho = Variacao["desenhos"][number];
+
+/** Retângulo que contém o desenho: os pontos do traço livre, ou as duas pontas da seta. */
+function caixaDo(d: Pick<Desenho, "x1" | "y1" | "x2" | "y2" | "pontos">) {
+  const xs = d.pontos ? d.pontos.filter((_, i) => i % 2 === 0) : [d.x1, d.x2];
+  const ys = d.pontos ? d.pontos.filter((_, i) => i % 2 === 1) : [d.y1, d.y2];
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+}
+
+function deslocarDesenho(d: Desenho, dx: number, dy: number) {
+  d.x1 = fixar(d.x1 + dx);
+  d.y1 = fixar(d.y1 + dy);
+  d.x2 = fixar(d.x2 + dx);
+  d.y2 = fixar(d.y2 + dy);
+  if (d.pontos) d.pontos = d.pontos.map((c, i) => fixar(c + (i % 2 ? dy : dx)));
+}
 
 export const ehTime = (c: Camada): c is Time => c === "casa" || c === "visitante";
 export const ehMarcacao = (c: Camada): c is CamadaMarcacao =>
@@ -104,7 +131,7 @@ export type Acao =
   | { tipo: "alterar"; mutar: (v: Variacao) => Partial<Estado> | void }
   | { tipo: "desfazer"; direcao: "desfazer" | "refazer" }
   | { tipo: "iniciarArrasto"; arrasto: Arrasto; selecionar: boolean }
-  | { tipo: "moverPonteiro"; p: Ponto; geo: Geometria; alinhar?: boolean }
+  | { tipo: "moverPonteiro"; p: Ponto; geo: Geometria }
   | { tipo: "soltar" }
   | { tipo: "iniciarDesenho"; p: Ponto; geo: Geometria }
   | { tipo: "posicionarBola"; p: Ponto }
@@ -212,22 +239,17 @@ export function alvoDeAncoragem(v: Variacao, x: number, y: number, geo: Geometri
   return melhor;
 }
 
-function moverArrasto(e: Estado, p: Ponto, geo: Geometria, alinhar = false): Estado {
+function moverArrasto(e: Estado, p: Ponto, geo: Geometria): Estado {
   const g = e.arrasto!;
   const v = structuredClone(e.variacao!);
   let ancora = e.ancora;
-  // Ficha e bola encaixam na malha; desenho, zona e anotação são traço livre.
-  const naGrade = (ponto: Ponto): Ponto =>
-    alinhar ? { x: alinharNaGrade(ponto.x), y: alinharNaGrade(ponto.y) } : ponto;
 
   if (ehTime(g.camada)) {
-    const alvo = naGrade(p);
-    const limitado = dentroDoGramado(alvo.x, alvo.y);
+    const limitado = dentroDoGramado(p.x, p.y);
     v[g.camada][g.indice].x = fixar(limitado.x);
     v[g.camada][g.indice].y = fixar(limitado.y);
   } else if (g.camada === "bola") {
-    const alvo = naGrade(p);
-    const limitado = dentroDoGramado(alvo.x, alvo.y);
+    const limitado = dentroDoGramado(p.x, p.y);
     v.bola = { x: fixar(limitado.x), y: fixar(limitado.y) };
   } else if (g.camada === "anotacoes") {
     const limitado = dentroDoGramado(p.x - g.dx!, p.y - g.dy!);
@@ -236,14 +258,10 @@ function moverArrasto(e: Estado, p: Ponto, geo: Geometria, alinhar = false): Est
   } else if (g.camada === "desenhos") {
     const d = v.desenhos[g.indice];
     if (g.sub === "mover") {
-      let dx = p.x - g.dx! - d.x1;
-      let dy = p.y - g.dy! - d.y1;
-      dx = Math.max(JOGO.x0 - Math.min(d.x1, d.x2), Math.min(JOGO.x1 - Math.max(d.x1, d.x2), dx));
-      dy = Math.max(JOGO.y0 - Math.min(d.y1, d.y2), Math.min(JOGO.y1 - Math.max(d.y1, d.y2), dy));
-      d.x1 = fixar(d.x1 + dx);
-      d.y1 = fixar(d.y1 + dy);
-      d.x2 = fixar(d.x2 + dx);
-      d.y2 = fixar(d.y2 + dy);
+      const caixa = caixaDo(d);
+      const dx = Math.max(JOGO.x0 - caixa.x0, Math.min(JOGO.x1 - caixa.x1, p.x - g.dx! - d.x1));
+      const dy = Math.max(JOGO.y0 - caixa.y0, Math.min(JOGO.y1 - caixa.y1, p.y - g.dy! - d.y1));
+      deslocarDesenho(d, dx, dy);
     } else {
       const limitado = dentroDoGramado(p.x, p.y);
       const alvo = alvoDeAncoragem(e.variacao!, limitado.x, limitado.y, geo);
@@ -283,8 +301,25 @@ function moverArrasto(e: Estado, p: Ponto, geo: Geometria, alinhar = false): Est
 function confirmarDesenho(e: Estado): Estado {
   const d = e.desenho!;
   const base = { ...e, desenho: null, ancora: null };
-  const longo = Math.abs(d.x2 - d.x1) > 1.2 || Math.abs(d.y2 - d.y1) > 1.8;
+  const caixa = caixaDo({ ...d, pontos: d.pontos ?? null });
+  const longo = caixa.x1 - caixa.x0 > 1.2 || caixa.y1 - caixa.y0 > 1.8;
   if (!longo) return base;
+
+  if (d.tipo === "livre") {
+    const pontos = d.pontos!.map(fixar);
+    const novo = alterar(base, (v) => {
+      v.desenhos.push({
+        tipo: "livre",
+        x1: pontos[0],
+        y1: pontos[1],
+        x2: pontos[pontos.length - 2],
+        y2: pontos[pontos.length - 1],
+        pontos,
+      });
+    });
+    // A caneta continua na mão: traço livre costuma vir em vários riscos seguidos.
+    return novo;
+  }
 
   if (d.tipo === "zona") {
     const novo = alterar(base, (v) => {
@@ -306,6 +341,7 @@ function confirmarDesenho(e: Estado): Estado {
       y1: fixar(d.y1),
       x2: fixar(d.x2),
       y2: fixar(d.y2),
+      pontos: null,
     });
   });
   return selecionar(trocarFerramenta(novo, "select"), "desenhos", novo.variacao!.desenhos.length - 1);
@@ -428,7 +464,18 @@ function reduzir(e: Estado, acao: Acao): Estado {
     }
 
     case "moverPonteiro": {
-      if (e.arrasto && e.variacao) return moverArrasto(e, acao.p, acao.geo, acao.alinhar);
+      if (e.arrasto && e.variacao) return moverArrasto(e, acao.p, acao.geo);
+      if (e.desenho?.tipo === "livre") {
+        // O traço segue o ponteiro; só guarda ponto novo a partir de um passo mínimo e até o limite.
+        const pontos = e.desenho.pontos!;
+        const [ux, uy] = pontos.slice(-2);
+        const longe = Math.hypot(acao.p.x - ux, (acao.p.y - uy) * acao.geo.proporcao) >= PASSO_LIVRE;
+        const cabe = pontos.length < MAX_PONTOS_LIVRE * 2;
+        return {
+          ...e,
+          desenho: { ...e.desenho, x2: acao.p.x, y2: acao.p.y, pontos: longe && cabe ? [...pontos, acao.p.x, acao.p.y] : pontos },
+        };
+      }
       if (e.desenho && e.variacao) {
         const seta = e.desenho.tipo === "mov" || e.desenho.tipo === "passe";
         const alvo = seta ? alvoDeAncoragem(e.variacao, acao.p.x, acao.p.y, acao.geo) : null;
@@ -454,12 +501,20 @@ function reduzir(e: Estado, acao: Acao): Estado {
     case "iniciarDesenho": {
       if (!e.variacao) return e;
       const tipo = e.ferramenta as Previa["tipo"];
-      const alvo = tipo === "zona" ? null : alvoDeAncoragem(e.variacao, acao.p.x, acao.p.y, acao.geo);
+      const seta = tipo === "mov" || tipo === "passe";
+      const alvo = seta ? alvoDeAncoragem(e.variacao, acao.p.x, acao.p.y, acao.geo) : null;
       const inicio = alvo ?? acao.p;
       return {
         ...e,
         ancora: alvo ? alvo.id : null,
-        desenho: { tipo, x1: inicio.x, y1: inicio.y, x2: inicio.x, y2: inicio.y },
+        desenho: {
+          tipo,
+          x1: inicio.x,
+          y1: inicio.y,
+          x2: inicio.x,
+          y2: inicio.y,
+          ...(tipo === "livre" ? { pontos: [inicio.x, inicio.y] } : {}),
+        },
       };
     }
 
@@ -497,13 +552,8 @@ function reduzir(e: Estado, acao: Acao): Estado {
       return alterar(e, (v) => {
         if (camada === "desenhos") {
           const d = v.desenhos[s.indice];
-          const cabe = (valor: number, delta: number) => limitar(valor + delta, 0, 100) - valor === delta;
-          if (cabe(d.x1, dx) && cabe(d.x2, dx) && cabe(d.y1, dy) && cabe(d.y2, dy)) {
-            d.x1 = fixar(d.x1 + dx);
-            d.y1 = fixar(d.y1 + dy);
-            d.x2 = fixar(d.x2 + dx);
-            d.y2 = fixar(d.y2 + dy);
-          }
+          const c = caixaDo(d);
+          if (c.x0 + dx >= 0 && c.x1 + dx <= 100 && c.y0 + dy >= 0 && c.y1 + dy <= 100) deslocarDesenho(d, dx, dy);
         } else if (camada === "zonas") {
           const z = v.zonas[s.indice];
           z.x = fixar(limitar(z.x + dx, 0, 100 - z.largura));

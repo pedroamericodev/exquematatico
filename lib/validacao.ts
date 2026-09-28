@@ -1,7 +1,7 @@
 // Camada de forma e tipo, equivalente aos modelos Pydantic do MVP: roda antes das regras de
 // negócio de esquemas.ts e produz a mesma mensagem "Payload inválido em '<campo>': <motivo>.".
 import { z } from "zod";
-import { CHAVES, MAX_ARQUETIPO, MAX_NOME_JOGADOR, SITUACOES, TIMES, TIMES_ZONA, TIPOS, TIPOS_DESENHO } from "./dominio";
+import { CHAVES, MAX_ARQUETIPO, MAX_NOME_JOGADOR, MAX_PONTOS_LIVRE, SITUACOES, TIMES, TIMES_ZONA, TIPOS, TIPOS_DESENHO } from "./dominio";
 
 export class ErroValidacao extends Error {}
 
@@ -22,13 +22,19 @@ const Bola = z.object({
   y: coordenada.default(50),
 });
 
-const Desenho = z.object({
-  tipo: z.enum(TIPOS_DESENHO),
-  x1: coordenada,
-  y1: coordenada,
-  x2: coordenada,
-  y2: coordenada,
-});
+const Desenho = z
+  .object({
+    tipo: z.enum(TIPOS_DESENHO),
+    x1: coordenada,
+    y1: coordenada,
+    x2: coordenada,
+    y2: coordenada,
+    pontos: z.array(coordenada).max(MAX_PONTOS_LIVRE * 2).nullable().default(null),
+  })
+  .refine((d) => d.tipo !== "livre" || (d.pontos !== null && d.pontos.length >= 4 && d.pontos.length % 2 === 0), {
+    message: "O traço livre precisa de pelo menos dois pontos.",
+    path: ["pontos"],
+  });
 
 const Zona = z.object({
   time: z.enum(TIMES_ZONA).default("neutra"),

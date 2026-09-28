@@ -44,11 +44,6 @@ export function geometriaDo(campo: HTMLElement) {
 /** Coordenada gravada: duas casas, como o MVP. */
 export const fixar = (v: number) => Number(v.toFixed(2));
 
-/** Malha de ajuda ao arrastar ficha e bola: 20 por 20 no campo todo. */
-export const PASSO_GRADE = 5;
-
-export const alinharNaGrade = (v: number) => Math.round(v / PASSO_GRADE) * PASSO_GRADE;
-
 export type Seta = { x1: number; y1: number; x2: number; y2: number };
 
 export function geometriaDaSeta(marcacao: Seta) {
@@ -75,6 +70,16 @@ export function geometriaDaSeta(marcacao: Seta) {
     ].join(" "),
     origem: p1,
   };
+}
+
+/** Caminho SVG de um traço livre (x e y alternados, em % do campo). */
+export function caminhoLivre(pontos: number[]) {
+  let d = "";
+  for (let i = 0; i < pontos.length; i += 2) {
+    const { px, py } = paraUnidades(pontos[i], pontos[i + 1]);
+    d += `${i ? "L" : "M"}${px.toFixed(1)} ${py.toFixed(1)}`;
+  }
+  return d;
 }
 
 export function corDoTime(time: string) {

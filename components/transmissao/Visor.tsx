@@ -72,7 +72,7 @@ export default function Visor({ token, ativa }: { token: string; ativa: boolean 
       const e = localRef.current;
       const campo = campoRef.current;
       if (!(e.arrasto || e.desenho) || !campo) return;
-      dispatch({ tipo: "moverPonteiro", p: percentualDoPonteiro(campo, ev), geo: geometriaDo(campo), alinhar: !ev.shiftKey });
+      dispatch({ tipo: "moverPonteiro", p: percentualDoPonteiro(campo, ev), geo: geometriaDo(campo) });
     };
     const soltar = () => dispatch({ tipo: "soltar" });
     window.addEventListener("pointermove", mover);

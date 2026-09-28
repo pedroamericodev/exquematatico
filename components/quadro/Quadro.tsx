@@ -43,7 +43,7 @@ import Rail from "./Rail";
 import Reproducao, { type Velocidade } from "./Reproducao";
 import { ControleTransmissao, useTransmissao } from "./Transmissao";
 
-const ATALHOS: Record<string, Ferramenta> = { v: "select", b: "bola", m: "mov", p: "passe", z: "zona", t: "texto" };
+const ATALHOS: Record<string, Ferramenta> = { v: "select", b: "bola", m: "mov", p: "passe", d: "livre", z: "zona", t: "texto" };
 // A 1×, cada etapa fica na tela por PASSO_MS e o deslize (--deslize, styles.css) leva 0,9 s dele.
 const PASSO_MS = 1300;
 const DESLIZE_MS = 900;
@@ -719,13 +719,7 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
       const e = estadoRef.current;
       const campo = campoRef.current;
       if (!(e.arrasto || e.desenho) || !campo) return;
-      // Shift segurado solta no ponto exato; sem ele a ficha encaixa na malha.
-      dispatch({
-        tipo: "moverPonteiro",
-        p: percentualDoPonteiro(campo, ev),
-        geo: geometriaDo(campo),
-        alinhar: !ev.shiftKey,
-      });
+      dispatch({ tipo: "moverPonteiro", p: percentualDoPonteiro(campo, ev), geo: geometriaDo(campo) });
     };
     const soltar = () => dispatch({ tipo: "soltar" });
 

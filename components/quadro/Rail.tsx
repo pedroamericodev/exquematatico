@@ -5,6 +5,7 @@ export const FERRAMENTAS: { id: Ferramenta; nome: string; tecla: string; grupo: 
   { id: "bola", nome: "Posicionar a bola", tecla: "B", grupo: 1 },
   { id: "mov", nome: "Movimentação", tecla: "M", grupo: 2 },
   { id: "passe", nome: "Linha de passe", tecla: "P", grupo: 2 },
+  { id: "livre", nome: "Desenho livre", tecla: "D", grupo: 2 },
   { id: "zona", nome: "Zona tática", tecla: "Z", grupo: 3 },
   { id: "texto", nome: "Nota tática", tecla: "T", grupo: 3 },
 ];
@@ -30,6 +31,7 @@ const ICONES: Record<Ferramenta, React.ReactNode> = {
       <polygon points="20,12 14.4,8.6 14.4,15.4" fill="currentColor" stroke="none" />
     </>
   ),
+  livre: <path d="M3.5 17c2.2-4.4 4.2-6.2 6-5.4 2.1.9.6 5.2 2.9 5.9 2.4.7 4.1-4.6 8.1-9" />,
   zona: <rect x="3.5" y="5.5" width="17" height="13" strokeDasharray="3.6 3" />,
   texto: <path d="M5 6.5V5h14v1.5M12 5v14M9 19h6" />,
 };

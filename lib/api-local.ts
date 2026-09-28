@@ -48,7 +48,7 @@ export function criarApiLocal(): ApiQuadro {
       bola: { x: v.bola_x, y: v.bola_y },
       casa: doTime("casa"),
       visitante: doTime("visitante"),
-      desenhos: v.desenhos.map(({ tipo, x1, y1, x2, y2 }) => ({ tipo, x1, y1, x2, y2 })),
+      desenhos: v.desenhos.map(({ tipo, x1, y1, x2, y2, pontos }) => ({ tipo, x1, y1, x2, y2, pontos: pontos ?? null })),
       zonas: v.zonas.map(({ time, x, y, largura, altura }) => ({ time, x, y, largura, altura })),
       anotacoes: v.anotacoes.map(({ texto, x, y }) => ({ texto, x, y })),
       etapas: v.etapas,

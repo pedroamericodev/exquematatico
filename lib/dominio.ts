@@ -3,7 +3,9 @@ export const TIPOS = ["ofensivo", "defensivo", "bola_parada"] as const;
 export const CHAVES = ["padrao", "ofensivo", "defensivo", "custom"] as const;
 export const TIMES = ["casa", "visitante"] as const;
 export const TIMES_ZONA = ["casa", "visitante", "neutra"] as const;
-export const TIPOS_DESENHO = ["mov", "passe"] as const;
+export const TIPOS_DESENHO = ["mov", "passe", "livre"] as const;
+/** Pontos de um traço livre; o editor espaça a captura para caber aqui. */
+export const MAX_PONTOS_LIVRE = 240;
 export const PLANOS = ["free", "premium"] as const;
 /** Owner administra o sistema pelo painel /admin. Independe do plano. */
 export const PAPEIS = ["usuario", "owner"] as const;

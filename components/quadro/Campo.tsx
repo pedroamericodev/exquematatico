@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { corDoTime, geometriaDaSeta, paraUnidades, tamanhoFicha } from "@/lib/campo";
+import { caminhoLivre, corDoTime, geometriaDaSeta, paraUnidades, tamanhoFicha } from "@/lib/campo";
 import { iconeDoArquetipo } from "./arquetipos";
 import {
   jogadorSelecionado,
@@ -134,6 +134,38 @@ function Seta({
   );
 }
 
+function Traco({
+  d,
+  indice,
+  selecionada,
+  acoes,
+}: {
+  d: Variacao["desenhos"][number];
+  indice: number;
+  selecionada: boolean;
+  acoes: AcoesCampo;
+}) {
+  const caminho = caminhoLivre(d.pontos ?? []);
+  const comum = { d: caminho, strokeLinecap: "round", strokeLinejoin: "round", vectorEffect: "non-scaling-stroke", fill: "none" } as const;
+  return (
+    <g>
+      <path {...comum} stroke="var(--contorno)" strokeWidth={5.75} />
+      <path {...comum} stroke={selecionada ? "var(--casa)" : "var(--chalk)"} strokeWidth={2.75} />
+      <path
+        {...comum}
+        stroke="transparent"
+        strokeWidth={16}
+        className="marcacao-alvo"
+        tabIndex={0}
+        role="button"
+        aria-label={"Desenho livre " + (indice + 1)}
+        onPointerDown={(ev) => acoes.pressionarMarcacao(ev, "desenhos", indice)}
+        onKeyDown={(ev) => acoes.selecionarPorTecla(ev, "desenhos", indice)}
+      />
+    </g>
+  );
+}
+
 function ZonaRetangulo({
   z,
   indice,
@@ -182,6 +214,20 @@ function ZonaRetangulo({
 }
 
 function PreviaDesenho({ previa }: { previa: Previa }) {
+  if (previa.tipo === "livre") {
+    return (
+      <path
+        d={caminhoLivre(previa.pontos!)}
+        stroke="var(--chalk)"
+        strokeWidth={2.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+        fill="none"
+        opacity={0.8}
+      />
+    );
+  }
   if (previa.tipo === "zona") {
     const a = paraUnidades(Math.min(previa.x1, previa.x2), Math.min(previa.y1, previa.y2));
     const b = paraUnidades(Math.max(previa.x1, previa.x2), Math.max(previa.y1, previa.y2));
@@ -238,7 +284,8 @@ function Alcas({ e, acoes }: { e: Estado; acoes: AcoesCampo }) {
     />
   );
 
-  if (s?.camada === "desenhos" && v.desenhos[s.indice]) {
+  // Traço livre só se move inteiro: as pontas não têm alça.
+  if (s?.camada === "desenhos" && v.desenhos[s.indice] && v.desenhos[s.indice].tipo !== "livre") {
     const d = v.desenhos[s.indice];
     const a = paraUnidades(d.x1, d.y1);
     const b = paraUnidades(d.x2, d.y2);
@@ -369,9 +416,13 @@ export default function Campo({
         {v.zonas.map((z, i) => (
           <ZonaRetangulo key={i} z={z} indice={i} selecionada={marcado("zonas", i)} acoes={acoes} />
         ))}
-        {v.desenhos.map((d, i) => (
-          <Seta key={i} d={d} indice={i} selecionada={marcado("desenhos", i)} acoes={acoes} />
-        ))}
+        {v.desenhos.map((d, i) =>
+          d.tipo === "livre" ? (
+            <Traco key={i} d={d} indice={i} selecionada={marcado("desenhos", i)} acoes={acoes} />
+          ) : (
+            <Seta key={i} d={d} indice={i} selecionada={marcado("desenhos", i)} acoes={acoes} />
+          ),
+        )}
         {e.desenho && <PreviaDesenho previa={e.desenho} />}
       </svg>
       <svg className="camada camada-alcas" viewBox="0 0 1110 720" preserveAspectRatio="none">

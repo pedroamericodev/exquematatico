@@ -24,7 +24,7 @@ const variacao: VariacaoGuardada = {
   bola: { x: 50, y: 50 },
   casa: [jogador(1, 10, 50), jogador(9, 60, 40), jogador(12, null, null)],
   visitante: [jogador(4, 80, 50)],
-  desenhos: [{ tipo: "passe", x1: 50, y1: 50, x2: 60, y2: 40 }],
+  desenhos: [{ tipo: "passe", pontos: null, x1: 50, y1: 50, x2: 60, y2: 40 }],
   zonas: [],
   anotacoes: [],
   etapas: [
