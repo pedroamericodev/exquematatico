@@ -239,31 +239,29 @@ export function variacoesIniciais(textoFormacao: string): VariacaoNova[] {
  * Variação personalizada partindo de uma situação de bola parada.
  *
  * O escanteio posiciona a casa no campo de ataque e deixa o adversário fora de campo: quem
- * quiser marcação adiciona o time pela barra lateral. A personalizada mantém os dois times
- * na formação, como o Padrão.
+ * quiser marcação adiciona o time pela barra lateral. A personalizada não gera ninguém: sai
+ * sem jogadores para quem cria a variação copiar o Padrão como ele está, inclusive com as
+ * exclusões feitas nele.
  */
 export function variacaoDaSituacao(
   textoFormacao: string,
   nome: string,
   situacao: Situacao,
 ): VariacaoNova {
-  const casa = timeDaSituacao(textoFormacao, situacao).map((j) => ({
-    ...j,
-    time: "casa" as Time,
-    em_campo: true,
-    arquetipo: null,
-  }));
-  const bola = bolaDaSituacao(situacao) ?? BOLA_PADRAO;
-  const visitante =
+  const casa =
     situacao === "personalizada"
-      ? formacaoMod
-          .gerarTime(textoFormacao, true)
-          .map((j) => ({ ...j, time: "visitante" as Time, em_campo: true, arquetipo: null }))
-      : [];
+      ? []
+      : timeDaSituacao(textoFormacao, situacao).map((j) => ({
+          ...j,
+          time: "casa" as Time,
+          em_campo: true,
+          arquetipo: null,
+        }));
+  const bola = bolaDaSituacao(situacao) ?? BOLA_PADRAO;
   return {
     chave: "custom",
     nome: textoObrigatorio(nome, "nome"),
-    jogadores: [...casa, ...visitante],
+    jogadores: casa,
     bola_x: bola.x,
     bola_y: bola.y,
     desenhos: [],

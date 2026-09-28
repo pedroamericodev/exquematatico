@@ -44,6 +44,12 @@ test("variação nova copia o Padrão, que não sai", async () => {
   await assert.rejects(api.excluirVariacao(criado.id, criado.variacoes[0].id), /não podem ser excluídas/);
   await api.excluirVariacao(criado.id, nova.id);
   assert.equal((await api.obterEsquema(criado.id)).variacoes.length, 1);
+
+  // Pela situação Personalizada do diálogo também: nada gerado pela formação, tudo do Padrão.
+  const comPersonalizada = await api.criarVariacao(criado.id, { nome: "Bloco baixo", situacao: "personalizada" });
+  const { casa, visitante, bola } = comPersonalizada.variacoes.at(-1)!;
+  const padrao = comPersonalizada.variacoes[0];
+  assert.deepEqual({ casa, visitante, bola }, { casa: padrao.casa, visitante: padrao.visitante, bola: padrao.bola });
 });
 
 test("escanteio põe a casa no ataque e deixa o adversário fora de campo", async () => {

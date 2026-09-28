@@ -215,7 +215,7 @@ const SITUACOES_UI: { valor: Situacao; rotulo: string; nome: string; nota: strin
     valor: "personalizada",
     rotulo: "Personalizada",
     nome: "",
-    nota: "Os dois times na formação do plano, como o Padrão.",
+    nota: "Cópia do Padrão como ele está: times, bola e marcações.",
   },
 ];
 
