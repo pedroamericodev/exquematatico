@@ -2,12 +2,20 @@
 // (lib/api.ts): a página de exibição não carrega nenhuma chamada de escrita.
 import { useEffect, useState } from "react";
 import { percentualDoPonteiro } from "@/lib/campo";
-import type { Cena, Cursor, Pessoa } from "@/lib/transmissao";
+import type { Cena, Cursor, Edicao, Pessoa } from "@/lib/transmissao";
 
-export type Eu = { id: string; chave: string; nome: string };
-type EstadoCanal = { eu: Eu | null; pessoas: Pessoa[]; cursores: Cursor[]; cena: Cena; encerrada: boolean };
+export type Eu = { id: string; chave: string; nome: string; editor: boolean };
+type EstadoCanal = {
+  eu: Eu | null;
+  pessoas: Pessoa[];
+  cursores: Cursor[];
+  cena: Cena;
+  /** Última alteração vinda do link de editar; só o canal do dono recebe. */
+  edicao: Edicao | null;
+  encerrada: boolean;
+};
 
-const VAZIO: EstadoCanal = { eu: null, pessoas: [], cursores: [], cena: null, encerrada: false };
+const VAZIO: EstadoCanal = { eu: null, pessoas: [], cursores: [], cena: null, edicao: null, encerrada: false };
 const INTERVALO_CURSOR_MS = 50;
 
 /** Chama `enviar` no máximo a cada `ms`, sempre com o valor mais recente. */
@@ -40,13 +48,14 @@ export function useCanal(url: string | null): EstadoCanal {
     const fonte = new EventSource(url);
     const atualizar = (valores: Partial<EstadoCanal>) =>
       setCanal((atual) => ({ ...(atual.url === url ? atual : { ...VAZIO, url }), ...valores }));
-    const ler = (campo: "eu" | "pessoas" | "cursores" | "cena") => (ev: MessageEvent<string>) =>
+    const ler = (campo: "eu" | "pessoas" | "cursores" | "cena" | "edicao") => (ev: MessageEvent<string>) =>
       atualizar({ [campo]: JSON.parse(ev.data) });
 
     fonte.addEventListener("voce", ler("eu"));
     fonte.addEventListener("cena", ler("cena"));
     fonte.addEventListener("presenca", ler("pessoas"));
     fonte.addEventListener("cursores", ler("cursores"));
+    fonte.addEventListener("edicao", ler("edicao"));
     fonte.addEventListener("encerrada", () => {
       fonte.close();
       atualizar({ encerrada: true });

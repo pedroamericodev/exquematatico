@@ -1017,26 +1017,21 @@ textarea { height: auto; padding: 8px 10px; line-height: 1.6; resize: vertical; 
 
 .secao-acoes { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 0 -8px; }
 
-/* ---- editor do jogador ancorado na ficha ---- */
-/* A âncora posiciona; o popover só desenha. Assim o flip perto da borda é só troca de classe. */
-.popover-ancora { position: absolute; left: 50%; top: 100%; z-index: 140; width: 0; height: 0; }
-.popover-acima { top: auto; bottom: 100%; }
+/* ---- editor do jogador, no canto do campo oposto ao da ficha ---- */
 .ficha-popover {
   position: absolute;
-  left: 0;
-  top: 10px;
+  top: 12px;
+  z-index: 140;
   width: 232px;
   padding: 8px;
-  transform: translateX(-50%);
   border: 1px solid var(--line-2);
   background: var(--panel);
   box-shadow: 0 16px 34px rgba(0, 0, 0, 0.6);
   cursor: default;
   animation: descida 0.1s ease-out;
 }
-.popover-acima .ficha-popover { top: auto; bottom: 10px; }
-.popover-esquerda .ficha-popover { transform: translateX(-100%); }
-.popover-direita .ficha-popover { transform: none; }
+.ficha-popover-esquerda { left: 12px; }
+.ficha-popover-direita { right: 12px; }
 .popover-topo { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .popover-disco {
   display: flex;
@@ -1048,7 +1043,21 @@ textarea { height: auto; padding: 8px 10px; line-height: 1.6; resize: vertical; 
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.popover-papel { flex: 1 1 auto; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; }
+.popover-papel {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--chalk);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.popover-papel:hover { border-color: var(--line-2); }
+.popover-papel:focus { border-color: var(--casa); background: var(--raise); outline: none; }
 .popover-fechar {
   display: flex;
   align-items: center;

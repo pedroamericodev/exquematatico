@@ -1,6 +1,7 @@
 // Transmissão ao vivo do quadro: o dono publica a cena (a variação que está na tela) e visitantes
-// sem conta assistem por SSE, cada um com o seu cursor. O link só dá leitura: a cena e os
-// cursores. Tudo em memória, como o limite de tentativas: a app roda numa instância só, e
+// sem conta assistem por SSE, cada um com o seu cursor. Há dois links: o de assistir só dá
+// leitura; o de editar também manda alterações da cena, que o servidor repassa ao navegador do
+// dono. Só o dono aplica e grava: o visitante nunca escreve no banco. Tudo em memória, como o limite de tentativas: a app roda numa instância só, e
 // reiniciar o servidor encerra as transmissões.
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
@@ -17,9 +18,20 @@ export const CenaIn = z
     variacao: VariacaoIn.omit({ chave: true, etapas: true, situacao: true }),
     // Reprodução da jogada em curso: o campo de quem assiste anima entre as etapas também.
     animando: z.boolean().default(false),
+    // Muda quando o dono troca de variação, de etapa ou toca a jogada: edição feita sobre outro
+    // quadro é descartada em vez de sobrescrever este.
+    quadro: z.int().min(0).default(0),
   })
   .nullable();
 export type Cena = z.infer<typeof CenaIn>;
+
+export const EdicaoIn = z.object({
+  id: z.string().max(64),
+  chave: z.string().max(64),
+  quadro: z.int().min(0),
+  variacao: VariacaoIn.pick({ casa: true, visitante: true, bola: true, desenhos: true, zonas: true, anotacoes: true }),
+});
+export type Edicao = { quadro: number; variacao: z.infer<typeof EdicaoIn>["variacao"] };
 
 const coordenada = z.number().min(0).max(100).nullable();
 export const CursorIn = z.object({
@@ -32,9 +44,10 @@ export const CursorIn = z.object({
 export type Pessoa = { id: string; nome: string; cor: string; dono: boolean };
 export type Cursor = { id: string; x: number | null; y: number | null };
 
-type Participante = Pessoa & { chave: string; enviar: Enviar; fechar: () => void; cursor: Cursor; movidoEm: number };
+type Participante = Pessoa & { editor: boolean; chave: string; enviar: Enviar; fechar: () => void; cursor: Cursor; movidoEm: number };
 type Sessao = {
   token: string;
+  tokenEdicao: string;
   donoId: number;
   cena: Cena;
   participantes: Map<string, Participante>;
@@ -72,6 +85,7 @@ function encerrar(sessao: Sessao) {
   clearInterval(sessao.tique);
   clearTimeout(sessao.fim);
   hub.porToken.delete(sessao.token);
+  hub.porToken.delete(sessao.tokenEdicao);
   if (hub.porDono.get(sessao.donoId) === sessao) hub.porDono.delete(sessao.donoId);
   for (const p of [...sessao.participantes.values()]) {
     p.enviar("encerrada", null);
@@ -84,12 +98,13 @@ function agendarFim(sessao: Sessao) {
   sessao.fim = setTimeout(() => encerrar(sessao), TOLERANCIA_DONO_MS);
 }
 
-/** Abre a transmissão do dono e devolve o token do link. Uma por dono: a anterior acaba. */
-export function iniciar(donoId: number): string {
+/** Abre a transmissão do dono e devolve os tokens dos dois links. Uma por dono: a anterior acaba. */
+export function iniciar(donoId: number): { token: string; edicao: string } {
   const anterior = hub.porDono.get(donoId);
   if (anterior) encerrar(anterior);
   const sessao: Sessao = {
     token: sorteio(24),
+    tokenEdicao: sorteio(24),
     donoId,
     cena: null,
     participantes: new Map(),
@@ -102,10 +117,11 @@ export function iniciar(donoId: number): string {
     }, INTERVALO_CURSORES_MS),
   };
   hub.porToken.set(sessao.token, sessao);
+  hub.porToken.set(sessao.tokenEdicao, sessao);
   hub.porDono.set(donoId, sessao);
   // Se o dono nunca conectar o canal dele, a sessão não fica aberta para sempre.
   agendarFim(sessao);
-  return sessao.token;
+  return { token: sessao.token, edicao: sessao.tokenEdicao };
 }
 
 export function encerrarDoDono(donoId: number) {
@@ -126,8 +142,16 @@ export const sessaoDoDono = (donoId: number) => hub.porDono.get(donoId);
 export const lotada = (sessao: Sessao) =>
   [...sessao.participantes.values()].filter((p) => !p.dono).length >= MAX_VISITANTES;
 
+export const linkDeEdicao = (sessao: Sessao, token: string) => token === sessao.tokenEdicao;
+
 /** Entra na sessão e devolve a saída. O dono que reconecta substitui a conexão anterior. */
-export function conectar(sessao: Sessao, dono: boolean, enviar: Enviar, fechar: () => void): () => void {
+export function conectar(
+  sessao: Sessao,
+  dono: boolean,
+  enviar: Enviar,
+  fechar: () => void,
+  editor = dono,
+): () => void {
   if (dono) {
     clearTimeout(sessao.fim);
     sessao.participantes.get("dono")?.fechar();
@@ -139,6 +163,7 @@ export function conectar(sessao: Sessao, dono: boolean, enviar: Enviar, fechar: 
     nome: dono ? "Apresentador" : `Visitante ${numero}`,
     cor: dono ? "#edefe7" : CORES[(numero - 1) % CORES.length],
     dono,
+    editor,
     chave: sorteio(18),
     enviar,
     fechar,
@@ -147,7 +172,7 @@ export function conectar(sessao: Sessao, dono: boolean, enviar: Enviar, fechar: 
   };
   sessao.participantes.set(id, participante);
 
-  enviar("voce", { id, chave: participante.chave, nome: participante.nome });
+  enviar("voce", { id, chave: participante.chave, nome: participante.nome, editor });
   if (!dono) enviar("cena", sessao.cena);
   enviar("cursores", cursores(sessao));
   transmitir(sessao, "presenca", pessoas(sessao));
@@ -160,6 +185,16 @@ export function conectar(sessao: Sessao, dono: boolean, enviar: Enviar, fechar: 
     sessao.cursoresMudaram = true;
     transmitir(sessao, "presenca", pessoas(sessao));
   };
+}
+
+/** Repassa ao dono a cena alterada por quem abriu o link de editar. False se a sessão, a pessoa ou a permissão não existem. */
+export function editar(token: string, dados: z.infer<typeof EdicaoIn>): boolean {
+  const sessao = hub.porToken.get(token);
+  const participante = sessao?.participantes.get(dados.id);
+  if (!sessao || !participante || participante.chave !== dados.chave || !participante.editor) return false;
+  const edicao: Edicao = { quadro: dados.quadro, variacao: dados.variacao };
+  sessao.participantes.get("dono")?.enviar("edicao", edicao);
+  return true;
 }
 
 /** Posição do cursor em % do campo; null quando o ponteiro sai dele. False se a sessão ou a pessoa não existem. */

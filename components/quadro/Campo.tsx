@@ -296,7 +296,6 @@ export default function Campo({
   animando = false,
   proClubs = false,
   rotulos = "arquetipo",
-  popover,
 }: {
   estado: Estado;
   campoRef: React.RefObject<HTMLDivElement | null>;
@@ -309,8 +308,6 @@ export default function Campo({
   proClubs?: boolean;
   /** Texto sob a ficha: nome do arquétipo, papel tático, ou nenhum. */
   rotulos?: Rotulos;
-  /** Editor ancorado na ficha selecionada. */
-  popover?: (time: Time, indice: number) => React.ReactNode;
 }) {
   const [ficha, setFicha] = useState(32);
   const v = e.variacao!;
@@ -418,18 +415,6 @@ export default function Campo({
               </div>
               {rotuloDe(j, proClubs, rotulos) && (
                 <span className="ficha-papel">{rotuloDe(j, proClubs, rotulos)}</span>
-              )}
-              {/* Perto da borda o popover vira para dentro do campo, que recorta o que passa. */}
-              {selecionada && (
-                <div
-                  className={
-                    "popover-ancora" +
-                    (j.y! > 58 ? " popover-acima" : "") +
-                    (j.x! > 78 ? " popover-esquerda" : j.x! < 22 ? " popover-direita" : "")
-                  }
-                >
-                  {popover?.(time, i)}
-                </div>
               )}
             </div>
           );

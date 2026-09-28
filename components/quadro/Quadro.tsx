@@ -4,18 +4,20 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { api as apiRemota, SessaoExpirada } from "@/lib/api";
 import { criarApiLocal } from "@/lib/api-local";
-import { dentroDoGramado, fixar, percentualDoPonteiro, tamanhoFicha, type Ponto } from "@/lib/campo";
+import { dentroDoGramado, fixar, geometriaDo, percentualDoPonteiro, type Ponto } from "@/lib/campo";
 import type { Esquema } from "@/lib/esquemas";
 import {
   ehMarcacao,
+  ehTime,
   esquemaAtual,
+  jogadorSelecionado,
   estadoInicial,
   MAX_EM_CAMPO,
   reducer,
   type Camada,
   type Estado,
   type Ferramenta,
-  type Geometria,
+  type Jogador,
   type Time,
   type Variacao,
 } from "@/lib/quadro/estado";
@@ -48,14 +50,6 @@ const DESLIZE_MS = 900;
 const PAUSA_FINAL_MS = 1000;
 
 type Foco = { esquemaId: number | null; variacaoId: number | null };
-
-function geometriaDo(campo: HTMLElement): Geometria {
-  const caixa = campo.getBoundingClientRect();
-  return {
-    raio: ((tamanhoFicha(caixa.width) * 0.8) / caixa.width) * 100,
-    proporcao: caixa.height / caixa.width,
-  };
-}
 
 function deslocamento(ev: React.KeyboardEvent | KeyboardEvent) {
   const passo = ev.shiftKey ? 4 : 1;
@@ -120,6 +114,22 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
     plano: esquema?.nome ?? null,
     variacao: exibido.variacao,
     animando,
+    alvo: tocando === null ? `${estado.esquemaId}:${estado.variacaoId}:${estado.etapa}` : "reproducao",
+    // Chamada de dentro de um effect event: `estado` aqui é sempre o da última renderização.
+    aplicarEdicao(edicao) {
+      const e = estado;
+      // Gesto do dono em curso tem prioridade; a cena republicada desfaz a edição de quem mandou.
+      if (!e.variacao || e.arrasto || e.desenho) return false;
+      dispatch({
+        tipo: "alterar",
+        mutar: (v) => {
+          Object.assign(v, { ...edicao, bola: edicao.bola ?? v.bola });
+          const s = e.selecao;
+          if (s && s.camada !== "bola" && !v[s.camada][s.indice]) return { selecao: null };
+        },
+      });
+      return true;
+    },
     campoRef,
     avisar: mostrarToast,
     falhar: (e) => falhou(e, mostrarToast),
@@ -672,6 +682,20 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
     };
   }
 
+  function painelDaFicha({ time, indice, jogador }: { time: Time; indice: number; jogador: Jogador }) {
+    return (
+      <FichaPopover
+        // Uma instância por jogador: os campos de texto partem do valor dele.
+        key={`${time}-${indice}-${jogador.papel}`}
+        jogador={jogador}
+        time={time}
+        proClubs={esquemaAtual(estado)!.pro_clubs}
+        lado={jogador.x! > 50 ? "esquerda" : "direita"}
+        acoes={acoesDaFicha(time, indice)}
+      />
+    );
+  }
+
   /** Botões do cabeçalho: abrem o drawer na aba pedida ou fecham se ela já está à vista. */
   function alternarAba(aba: Estado["aba"]) {
     const visivel = estado.inspectorAberto && (estado.selecao || estado.inspectorFixado);
@@ -687,7 +711,13 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
       const e = estadoRef.current;
       const campo = campoRef.current;
       if (!(e.arrasto || e.desenho) || !campo) return;
-      dispatch({ tipo: "moverPonteiro", p: percentualDoPonteiro(campo, ev), geo: geometriaDo(campo) });
+      // Shift segurado solta no ponto exato; sem ele a ficha encaixa na malha.
+      dispatch({
+        tipo: "moverPonteiro",
+        p: percentualDoPonteiro(campo, ev),
+        geo: geometriaDo(campo),
+        alinhar: !ev.shiftKey,
+      });
     };
     const soltar = () => dispatch({ tipo: "soltar" });
 
@@ -760,6 +790,11 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
   else if (!estado.carregado) estadoBoard = "Carregando...";
   else if (esquema) estadoBoard = "Este plano não tem variações.";
   const mostrarBoard = !estado.erroCarga && esquema && estado.variacao;
+  const selecionado = tocando === null ? jogadorSelecionado(estado) : null;
+  const fichaAberta =
+    selecionado?.em_campo && estado.selecao && ehTime(estado.selecao.camada)
+      ? { time: estado.selecao.camada, indice: estado.selecao.indice, jogador: selecionado }
+      : null;
   // Sem plano não há cabeçalho, então o caminho para criar o primeiro fica no próprio vazio.
   const podeCriarPlano = estado.carregado && !estado.erroCarga && !esquema;
 
@@ -841,15 +876,8 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
                     animando={animando}
                     proClubs={esquema.pro_clubs}
                     rotulos={estado.rotulos}
-                    popover={(time, indice) => (
-                      <FichaPopover
-                        jogador={estado.variacao![time][indice]}
-                        time={time}
-                        proClubs={esquema.pro_clubs}
-                        acoes={acoesDaFicha(time, indice)}
-                      />
-                    )}
                   />
+                  {fichaAberta && painelDaFicha(fichaAberta)}
                   <Reproducao
                     total={estado.quadros.length}
                     posicao={tocando ?? estado.etapa}

@@ -36,10 +36,12 @@ ficam nela, no lugar do menu ⋯ do quadro.
   pelo Resend: defina `RESEND_API_KEY`, `EMAIL_REMETENTE` (domínio verificado lá) e `APP_URL`, a
   base dos links. Sem a chave nada é enviado e o link aparece no log do servidor, o que basta em
   desenvolvimento.
-- **Transmissão ao vivo** (premium): "Transmitir" gera um link `/v/<token>` para assistir ao quadro
-  sem conta. Quem abre vê a variação na tela, com o nome do plano e da variação, e os cursores de
-  todos, mas não altera nada: o link só abre o canal de leitura e o cursor, e toda escrita exige
-  sessão de conta. O link vale enquanto a transmissão está aberta; Parar, fechar a aba (15 s de
+- **Transmissão ao vivo** (premium): "Transmitir" gera dois links `/v/<token>`, sem conta, e copia
+  o escolhido: assistir ou editar. Quem abre vê a variação na tela, com o nome do plano e da
+  variação, e os cursores de todos. Pelo link de assistir não altera nada. Pelo de editar, move
+  fichas, bola e marcações; a alteração vai ao navegador do dono, que a aplica no quadro dele
+  (desfazível, e só gravada quando ele salva) e devolve a cena a todos. Nenhum dos links escreve
+  no banco: toda escrita exige sessão de conta. Os links valem enquanto a transmissão está aberta; Parar, fechar a aba (15 s de
   tolerância) ou reiniciar o servidor o encerram. Fica em memória, então pressupõe uma instância
   da app.
 - **Jogada animada**: a barra "Jogada", acima do campo, divide a variação em até 8 etapas. O
@@ -132,12 +134,13 @@ Erros sempre vêm como `{"erro": "mensagem"}`, inclusive 404 de rota e 405.
 | PATCH  | `/api/auth/senha`                           | 204; 401 senha atual errada; 400 senha inválida; 429 |
 | POST   | `/api/auth/recuperacao`                     | 204 sempre, com ou sem conta no email; 429   |
 | PATCH  | `/api/auth/recuperacao`                     | 204; 400 link inválido, expirado ou senha curta; 429 |
-| POST   | `/api/transmissao`                          | 201 `{token}`, premium; encerra a anterior do dono |
+| POST   | `/api/transmissao`                          | 201 `{token, edicao}`, premium; encerra a anterior do dono |
 | PUT    | `/api/transmissao`                          | 204 publica a cena; 400; 404 sem transmissão |
 | DELETE | `/api/transmissao`                          | 204 encerra                                  |
-| GET    | `/api/transmissao/eventos`                  | SSE do dono: presença e cursores; 404        |
+| GET    | `/api/transmissao/eventos`                  | SSE do dono: presença, cursores e edições; 404 |
 | GET    | `/api/transmissao/{token}/eventos`          | SSE do visitante, sem conta: cena, presença, cursores; 404; 429 lotada |
 | POST   | `/api/transmissao/{token}/cursor`           | 204; 400; 404 sessão ou chave inválida       |
+| POST   | `/api/transmissao/{token}/edicao`           | 204 repassa a cena ao dono; 400; 404 sessão, chave ou link sem edição |
 | GET    | `/api/admin/usuarios`                       | 200 contas com plano, papel e nº de planos; owner |
 | PATCH  | `/api/admin/usuarios/{id}`                  | 204 `{plano}`; 400; 404                      |
 | DELETE | `/api/admin/usuarios/{id}`                  | 204 `{email}` digitado; 400 email errado ou owner; 404 |

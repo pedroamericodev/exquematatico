@@ -696,11 +696,11 @@ describe("transmissão ao vivo", () => {
   after(() => abertos.forEach((c) => c.fechar()));
 
   async function transmitir() {
-    const r = await req<{ token: string }>("POST", "/api/transmissao", undefined, cookies.premium);
+    const r = await req<{ token: string; edicao: string }>("POST", "/api/transmissao", undefined, cookies.premium);
     assert.equal(r.status, 201, r.texto);
     const dono = await canal("/api/transmissao/eventos", cookies.premium);
     assert.equal(dono.status, 200);
-    return { token: r.corpo.token, dono };
+    return { token: r.corpo.token, edicao: r.corpo.edicao, dono };
   }
 
   const cena = {
@@ -722,9 +722,11 @@ describe("transmissão ao vivo", () => {
   test("só a conta premium transmite", async () => {
     assert.equal((await req("POST", "/api/transmissao", undefined, null)).status, 401);
     assert.equal((await req("POST", "/api/transmissao", undefined, cookies.free)).status, 403);
-    const r = await req<{ token: string }>("POST", "/api/transmissao", undefined, cookies.premium);
+    const r = await req<{ token: string; edicao: string }>("POST", "/api/transmissao", undefined, cookies.premium);
     assert.equal(r.status, 201);
     assert.match(r.corpo.token, /^[\w-]{32}$/);
+    assert.match(r.corpo.edicao, /^[\w-]{32}$/);
+    assert.notEqual(r.corpo.edicao, r.corpo.token);
   });
 
   test("link inexistente responde 404", async () => {
@@ -752,6 +754,7 @@ describe("transmissão ao vivo", () => {
         anotacoes: [{ texto: "Pressão", x: 30, y: 30 }],
       },
       animando: false,
+      quadro: 0,
     });
 
     // Sem cookie de conta, o link não abre nenhuma escrita.
@@ -778,13 +781,37 @@ describe("transmissão ao vivo", () => {
     );
   });
 
-  test("parar encerra para quem assiste e mata o link", async () => {
-    const { token } = await transmitir();
+  test("link de editar repassa a cena alterada só ao dono; o de assistir não edita", async () => {
+    const { token, edicao, dono } = await transmitir();
+    const leitor = await canal(`/api/transmissao/${token}/eventos`);
+    const editor = await canal(`/api/transmissao/${edicao}/eventos`);
+    const euLeitor = await leitor.esperar<{ id: string; chave: string; editor: boolean }>("voce");
+    const euEditor = await editor.esperar<{ id: string; chave: string; editor: boolean }>("voce");
+    assert.equal(euLeitor.editor, false);
+    assert.equal(euEditor.editor, true);
+
+    const alterada = { ...cena.variacao, bola: { x: 70, y: 20 } };
+    const corpo = (eu: { id: string; chave: string }, extra = {}) => ({ id: eu.id, chave: eu.chave, quadro: 3, variacao: alterada, ...extra });
+    assert.equal((await req("POST", `/api/transmissao/${token}/edicao`, corpo(euLeitor), null)).status, 404);
+    assert.equal((await req("POST", `/api/transmissao/${edicao}/edicao`, corpo(euEditor, { chave: "errada" }), null)).status, 404);
+    assert.equal((await req("POST", `/api/transmissao/${edicao}/edicao`, corpo(euEditor, { quadro: -1 }), null)).status, 400);
+    assert.equal((await req("POST", `/api/transmissao/${edicao}/edicao`, corpo(euEditor), null)).status, 204);
+
+    const recebida = await dono.esperar<{ quadro: number; variacao: { bola: unknown; nome?: string } }>("edicao");
+    assert.equal(recebida.quadro, 3);
+    assert.deepEqual(recebida.variacao.bola, { x: 70, y: 20 });
+    // Só o conteúdo do campo passa: nome e ids da variação ficam de fora.
+    assert.equal(recebida.variacao.nome, undefined);
+  });
+
+  test("parar encerra para quem assiste e mata os links", async () => {
+    const { token, edicao } = await transmitir();
     const visitante = await canal(`/api/transmissao/${token}/eventos`);
     await visitante.esperar("voce");
     assert.equal((await req("DELETE", "/api/transmissao", undefined, cookies.premium)).status, 204);
     await visitante.esperar("encerrada");
     assert.equal((await canal(`/api/transmissao/${token}/eventos`)).status, 404);
+    assert.equal((await canal(`/api/transmissao/${edicao}/eventos`)).status, 404);
   });
 
   test("página de exibição não carrega o cliente da API", async () => {

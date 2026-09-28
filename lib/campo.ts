@@ -32,8 +32,22 @@ export function percentualDoPonteiro(elemento: Element, evento: { clientX: numbe
 export const tamanhoFicha = (largura: number) =>
   Math.round(Math.min(38, Math.max(26, (largura || 800) * 0.036)));
 
+/** Medidas do campo na tela que a ancoragem das setas precisa: raio em % da largura e altura/largura. */
+export function geometriaDo(campo: HTMLElement) {
+  const caixa = campo.getBoundingClientRect();
+  return {
+    raio: ((tamanhoFicha(caixa.width) * 0.8) / caixa.width) * 100,
+    proporcao: caixa.height / caixa.width,
+  };
+}
+
 /** Coordenada gravada: duas casas, como o MVP. */
 export const fixar = (v: number) => Number(v.toFixed(2));
+
+/** Malha de ajuda ao arrastar ficha e bola: 20 por 20 no campo todo. */
+export const PASSO_GRADE = 5;
+
+export const alinharNaGrade = (v: number) => Math.round(v / PASSO_GRADE) * PASSO_GRADE;
 
 export type Seta = { x1: number; y1: number; x2: number; y2: number };
 

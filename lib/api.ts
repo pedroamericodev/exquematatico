@@ -52,7 +52,7 @@ export const api = {
 
 /** Transmissão ao vivo do quadro, só premium. O visitante não usa este módulo. */
 export const apiTransmissao = {
-  iniciar: () => requisitar<{ token: string }>("/transmissao", { method: "POST" }),
+  iniciar: () => requisitar<{ token: string; edicao: string }>("/transmissao", { method: "POST" }),
   publicar: (cena: unknown) => requisitar<null>("/transmissao", comJson("PUT", cena)),
   encerrar: () => requisitar<null>("/transmissao", { method: "DELETE" }),
 };

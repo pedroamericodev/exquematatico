@@ -2,7 +2,7 @@ import { lerCorpo, rota } from "@/lib/rota";
 import { CenaIn, encerrarDoDono, iniciar, publicar } from "@/lib/transmissao";
 import { validarForma } from "@/lib/validacao";
 
-export const POST = rota(async (_req, _params, usuario) => Response.json({ token: iniciar(usuario.id) }, { status: 201 }), {
+export const POST = rota(async (_req, _params, usuario) => Response.json(iniciar(usuario.id), { status: 201 }), {
   premium: true,
 });
 

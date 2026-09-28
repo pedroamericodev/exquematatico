@@ -1,6 +1,6 @@
 // Estado do quadro e todas as transições. Reducer puro: nunca muta o estado recebido.
 // `variacao` é a cópia de trabalho; só o Salvar a envia para a API.
-import { dentroDoGramado, fixar, JOGO, limitar, type Ponto } from "../campo";
+import { alinharNaGrade, dentroDoGramado, fixar, JOGO, limitar, type Ponto } from "../campo";
 import { MAX_ETAPAS } from "../dominio";
 import type { Esquema } from "../esquemas";
 import { quadrosDe, sincronizar, type Quadro } from "./etapas";
@@ -104,7 +104,7 @@ export type Acao =
   | { tipo: "alterar"; mutar: (v: Variacao) => Partial<Estado> | void }
   | { tipo: "desfazer"; direcao: "desfazer" | "refazer" }
   | { tipo: "iniciarArrasto"; arrasto: Arrasto; selecionar: boolean }
-  | { tipo: "moverPonteiro"; p: Ponto; geo: Geometria }
+  | { tipo: "moverPonteiro"; p: Ponto; geo: Geometria; alinhar?: boolean }
   | { tipo: "soltar" }
   | { tipo: "iniciarDesenho"; p: Ponto; geo: Geometria }
   | { tipo: "posicionarBola"; p: Ponto }
@@ -212,17 +212,22 @@ export function alvoDeAncoragem(v: Variacao, x: number, y: number, geo: Geometri
   return melhor;
 }
 
-function moverArrasto(e: Estado, p: Ponto, geo: Geometria): Estado {
+function moverArrasto(e: Estado, p: Ponto, geo: Geometria, alinhar = false): Estado {
   const g = e.arrasto!;
   const v = structuredClone(e.variacao!);
   let ancora = e.ancora;
+  // Ficha e bola encaixam na malha; desenho, zona e anotação são traço livre.
+  const naGrade = (ponto: Ponto): Ponto =>
+    alinhar ? { x: alinharNaGrade(ponto.x), y: alinharNaGrade(ponto.y) } : ponto;
 
   if (ehTime(g.camada)) {
-    const limitado = dentroDoGramado(p.x, p.y);
+    const alvo = naGrade(p);
+    const limitado = dentroDoGramado(alvo.x, alvo.y);
     v[g.camada][g.indice].x = fixar(limitado.x);
     v[g.camada][g.indice].y = fixar(limitado.y);
   } else if (g.camada === "bola") {
-    const limitado = dentroDoGramado(p.x, p.y);
+    const alvo = naGrade(p);
+    const limitado = dentroDoGramado(alvo.x, alvo.y);
     v.bola = { x: fixar(limitado.x), y: fixar(limitado.y) };
   } else if (g.camada === "anotacoes") {
     const limitado = dentroDoGramado(p.x - g.dx!, p.y - g.dy!);
@@ -423,7 +428,7 @@ function reduzir(e: Estado, acao: Acao): Estado {
     }
 
     case "moverPonteiro": {
-      if (e.arrasto && e.variacao) return moverArrasto(e, acao.p, acao.geo);
+      if (e.arrasto && e.variacao) return moverArrasto(e, acao.p, acao.geo, acao.alinhar);
       if (e.desenho && e.variacao) {
         const seta = e.desenho.tipo === "mov" || e.desenho.tipo === "passe";
         const alvo = seta ? alvoDeAncoragem(e.variacao, acao.p.x, acao.p.y, acao.geo) : null;
