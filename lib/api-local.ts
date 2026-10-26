@@ -1,5 +1,6 @@
-// Conta free: o quadro funciona inteiro, mas nada vai ao servidor. Mesma interface da API,
-// com uma tática em memória que some ao recarregar a página. As regras são as do servidor.
+// O quadro sem servidor: mesma interface da API, com as regras do servidor rodando no navegador.
+// Conta free: uma tática em memória, que some ao recarregar a página. Sem banco (deploy sem
+// DATABASE_URL): várias táticas, gravadas no armazenamento recebido (localStorage).
 import type { ApiQuadro } from "./api";
 import { TIMES } from "./dominio";
 import type { Esquema } from "./esquemas";
@@ -21,12 +22,34 @@ import { EsquemaIn, VariacaoIn, validarForma } from "./validacao";
 export const MENSAGEM_UMA_TATICA =
   "Na conta free você trabalha em uma tática por vez. Planos ilimitados são da conta premium.";
 export const MENSAGEM_SALVAR = "Na conta free nada fica salvo. Salvar planos é da conta premium.";
+export const MENSAGEM_ARMAZENAMENTO = "Não foi possível salvar neste navegador.";
+export const CHAVE_ARMAZENAMENTO = "exquematatico:esquemas";
 
 type Variacao = Esquema["variacoes"][number];
+type Armazenamento = Pick<Storage, "getItem" | "setItem">;
 
-export function criarApiLocal(): ApiQuadro {
-  let atual: Esquema | null = null;
-  let proximoId = 1;
+export function criarApiLocal(armazenamento?: Armazenamento): ApiQuadro {
+  let esquemas = carregar();
+  let proximoId = Math.max(0, ...esquemas.flatMap((e) => [e.id, ...e.variacoes.map((v) => v.id)])) + 1;
+
+  function carregar(): Esquema[] {
+    if (!armazenamento) return [];
+    try {
+      return JSON.parse(armazenamento.getItem(CHAVE_ARMAZENAMENTO) ?? "[]");
+    } catch {
+      // JSON corrompido ou armazenamento bloqueado: começa vazio; a próxima gravação avisa se falhar.
+      return [];
+    }
+  }
+
+  function gravar() {
+    if (!armazenamento) return;
+    try {
+      armazenamento.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(esquemas));
+    } catch {
+      throw new Error(MENSAGEM_ARMAZENAMENTO);
+    }
+  }
 
   const paraVariacao = (v: VariacaoNova): Variacao => {
     const doTime = (time: "casa" | "visitante") =>
@@ -56,11 +79,12 @@ export function criarApiLocal(): ApiQuadro {
   };
 
   // O quadro trata as respostas como imutáveis; a tática guardada aqui não pode vazar.
-  const copia = () => structuredClone(atual!);
+  const copia = (esquema: Esquema) => structuredClone(esquema);
 
   function exigir(id: number): Esquema {
-    if (!atual || atual.id !== id) throw new NaoEncontrado(`Esquema ${id} não encontrado.`);
-    return atual;
+    const esquema = esquemas.find((e) => e.id === id);
+    if (!esquema) throw new NaoEncontrado(`Esquema ${id} não encontrado.`);
+    return esquema;
   }
 
   function exigirVariacao(esquema: Esquema, variacaoId: number): Variacao {
@@ -71,22 +95,24 @@ export function criarApiLocal(): ApiQuadro {
 
   return {
     async listarEsquemas(tipo) {
-      return atual && (!tipo || atual.tipo === tipo) ? [copia()] : [];
+      return esquemas.filter((e) => !tipo || e.tipo === tipo).map(copia);
     },
     async obterEsquema(id) {
-      exigir(id);
-      return copia();
+      return copia(exigir(id));
     },
     async criarEsquema(dados) {
-      if (atual) throw new Error(MENSAGEM_UMA_TATICA);
+      if (!armazenamento && esquemas.length) throw new Error(MENSAGEM_UMA_TATICA);
       const validado = validarEsquema(validarForma(EsquemaIn, dados));
-      atual = {
+      const novo: Esquema = {
         id: proximoId++,
         ...validado,
         criado_em: isoUtc(new Date()),
         variacoes: variacoesIniciais(validado.formacao).map(paraVariacao),
       };
-      return copia();
+      // Mais recente primeiro, como a listagem do servidor.
+      esquemas.unshift(novo);
+      gravar();
+      return copia(novo);
     },
     async atualizarEsquema(id, dados) {
       const esquema = exigir(id);
@@ -115,16 +141,26 @@ export function criarApiLocal(): ApiQuadro {
         });
       }
       Object.assign(esquema, validado);
-      return copia();
+      gravar();
+      return copia(esquema);
     },
     async excluirEsquema(id) {
       exigir(id);
-      atual = null;
+      esquemas = esquemas.filter((e) => e.id !== id);
+      gravar();
       return null;
     },
     async duplicarEsquema(id) {
-      exigir(id);
-      throw new Error(MENSAGEM_UMA_TATICA);
+      const original = exigir(id);
+      if (!armazenamento) throw new Error(MENSAGEM_UMA_TATICA);
+      const duplicado = copia(original);
+      duplicado.id = proximoId++;
+      duplicado.nome = `Cópia de ${original.nome}`;
+      duplicado.criado_em = isoUtc(new Date());
+      for (const v of duplicado.variacoes) v.id = proximoId++;
+      esquemas.unshift(duplicado);
+      gravar();
+      return copia(duplicado);
     },
     async criarVariacao(id, dados) {
       const esquema = exigir(id);
@@ -144,15 +180,24 @@ export function criarApiLocal(): ApiQuadro {
         Object.assign(variacao, { casa, visitante, bola, desenhos, zonas, anotacoes });
       }
       esquema.variacoes.push(variacao);
-      return copia();
+      gravar();
+      return copia(esquema);
     },
-    async atualizarVariacao() {
-      throw new Error(MENSAGEM_SALVAR);
+    async atualizarVariacao(id, variacaoId, dados) {
+      if (!armazenamento) throw new Error(MENSAGEM_SALVAR);
+      const esquema = exigir(id);
+      const atual = exigirVariacao(esquema, variacaoId);
+      // A chave de uma variação fixa não muda, como no servidor.
+      const nova = paraVariacao(validarVariacao({ ...validarForma(VariacaoIn, dados), chave: atual.chave }));
+      esquema.variacoes = esquema.variacoes.map((v) => (v.id === variacaoId ? { ...nova, id: variacaoId } : v));
+      gravar();
+      return copia(esquema);
     },
     async excluirVariacao(id, variacaoId) {
       const esquema = exigir(id);
       exigirExcluivel(exigirVariacao(esquema, variacaoId).chave);
       esquema.variacoes = esquema.variacoes.filter((v) => v.id !== variacaoId);
+      gravar();
       return null;
     },
   };

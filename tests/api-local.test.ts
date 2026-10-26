@@ -1,7 +1,14 @@
-// Conta free: a API local roda as mesmas regras do servidor, mas guarda uma tática em memória.
+// A API local roda as mesmas regras do servidor. Conta free: uma tática em memória. Sem banco:
+// várias táticas, gravadas no armazenamento do navegador.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { criarApiLocal, MENSAGEM_SALVAR, MENSAGEM_UMA_TATICA } from "../lib/api-local";
+import {
+  CHAVE_ARMAZENAMENTO,
+  criarApiLocal,
+  MENSAGEM_ARMAZENAMENTO,
+  MENSAGEM_SALVAR,
+  MENSAGEM_UMA_TATICA,
+} from "../lib/api-local";
 
 const dados = { nome: "Treino", formacao: "4-3-3", tipo: "ofensivo", anotacoes: "" };
 
@@ -86,4 +93,70 @@ test("excluir libera para criar outra", async () => {
   await api.excluirEsquema(criado.id);
   assert.deepEqual(await api.listarEsquemas(""), []);
   assert.equal((await api.criarEsquema(dados)).nome, "Treino");
+});
+
+function armazenamento() {
+  const itens = new Map<string, string>();
+  return {
+    itens,
+    getItem: (chave: string) => itens.get(chave) ?? null,
+    setItem: (chave: string, valor: string) => void itens.set(chave, valor),
+  };
+}
+
+test("com armazenamento, várias táticas sobrevivem a uma nova instância", async () => {
+  const guardado = armazenamento();
+  const api = criarApiLocal(guardado);
+  const primeiro = await api.criarEsquema(dados);
+  const segundo = await api.criarEsquema({ ...dados, nome: "Outro", tipo: "defensivo" });
+  const copia = await api.duplicarEsquema(primeiro.id);
+  assert.equal(copia.nome, "Cópia de Treino");
+  assert.deepEqual(copia.variacoes.map((v) => v.nome), ["Padrão"]);
+  assert.notEqual(copia.variacoes[0].id, primeiro.variacoes[0].id);
+
+  const recarregada = criarApiLocal(guardado);
+  assert.deepEqual(
+    (await recarregada.listarEsquemas("")).map((e) => e.nome),
+    ["Cópia de Treino", "Outro", "Treino"],
+  );
+  assert.deepEqual((await recarregada.listarEsquemas("defensivo")).map((e) => e.id), [segundo.id]);
+  // Ids seguem depois dos gravados: o próximo não colide com nenhum existente.
+  const terceiro = await recarregada.criarEsquema({ ...dados, nome: "Terceiro" });
+  const ids = (await recarregada.listarEsquemas("")).flatMap((e) => [e.id, ...e.variacoes.map((v) => v.id)]);
+  assert.equal(new Set(ids).size, ids.length);
+  await recarregada.excluirEsquema(terceiro.id);
+  assert.equal((await criarApiLocal(guardado).listarEsquemas("")).length, 3);
+});
+
+test("com armazenamento, salvar a variação grava e mantém a chave", async () => {
+  const guardado = armazenamento();
+  const api = criarApiLocal(guardado);
+  const criado = await api.criarEsquema(dados);
+  const padrao = criado.variacoes[0];
+  const casa = padrao.casa.map((j, i) => (i ? j : { ...j, x: 12 }));
+  const salvo = await api.atualizarVariacao(criado.id, padrao.id, {
+    ...padrao,
+    nome: "Base",
+    chave: "custom",
+    casa,
+    bola: { x: 40, y: 60 },
+  });
+  assert.equal(salvo.variacoes[0].id, padrao.id);
+  assert.equal(salvo.variacoes[0].chave, "padrao");
+  const relido = (await criarApiLocal(guardado).obterEsquema(criado.id)).variacoes[0];
+  assert.deepEqual([relido.nome, relido.casa[0].x, relido.bola], ["Base", 12, { x: 40, y: 60 }]);
+});
+
+test("armazenamento corrompido começa vazio; falha ao gravar vira erro", async () => {
+  const guardado = armazenamento();
+  guardado.itens.set(CHAVE_ARMAZENAMENTO, "{");
+  assert.deepEqual(await criarApiLocal(guardado).listarEsquemas(""), []);
+
+  const cheio = {
+    getItem: () => null,
+    setItem: () => {
+      throw new Error("QuotaExceededError");
+    },
+  };
+  await assert.rejects(criarApiLocal(cheio).criarEsquema(dados), { message: MENSAGEM_ARMAZENAMENTO });
 });

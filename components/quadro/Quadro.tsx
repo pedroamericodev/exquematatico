@@ -62,9 +62,23 @@ function deslocamento(ev: React.KeyboardEvent | KeyboardEvent) {
 const mensagemDe = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 // Conta free: o quadro roda sobre uma API local em memória e nada vai ao servidor.
-export default function Quadro({ plano, papel, email }: { plano: "free" | "premium"; papel: "usuario" | "owner"; email: string }) {
+// Local (deploy sem banco): a mesma API local, gravando no localStorage, e sem conta.
+export default function Quadro({
+  plano,
+  papel,
+  email,
+}: {
+  plano: "free" | "premium" | "local";
+  papel: "usuario" | "owner";
+  email: string;
+}) {
   const router = useRouter();
-  const [api] = useState(() => (plano === "premium" ? apiRemota : criarApiLocal()));
+  // No render do servidor não há localStorage; a API daqui é descartada e a hidratação cria a dela.
+  const [api] = useState(() =>
+    plano === "premium"
+      ? apiRemota
+      : criarApiLocal(plano === "local" && typeof window !== "undefined" ? localStorage : undefined),
+  );
   const [estado, dispatch] = useReducer(reducer, estadoInicial);
   const estadoRef = useRef(estado);
   const campoRef = useRef<HTMLDivElement>(null);
@@ -810,34 +824,41 @@ export default function Quadro({ plano, papel, email }: { plano: "free" | "premi
               Conta free
             </span>
           )}
+          {plano === "local" && (
+            <span className="plano-tag" title="Sem conta: as táticas ficam salvas só neste navegador.">
+              Salvo no navegador
+            </span>
+          )}
           {plano === "premium" && <ControleTransmissao transmissao={transmissao} />}
-          <Menu
-            borda="direita"
-            cabecalho={
-              <>
-                <span className="menu-email">{email}</span>
-                <span className="menu-plano">plano {plano}</span>
-              </>
-            }
-            itens={[
-              { rotulo: "Conta", aoEscolher: () => setDialogoConta({ aberto: true, erro: "" }) },
-              ...(papel === "owner" ? [{ rotulo: "Administração", aoEscolher: () => router.push("/admin") }] : []),
-              { rotulo: "Sair", aoEscolher: sair },
-            ]}
-            gatilho={({ aberto, alternar }) => (
-              <button
-                className={"conta-btn" + (aberto ? " conta-btn-aberto" : "")}
-                type="button"
-                title={email}
-                aria-label="Conta"
-                aria-haspopup="menu"
-                aria-expanded={aberto}
-                onClick={alternar}
-              >
-                {email.slice(0, 1).toUpperCase()}
-              </button>
-            )}
-          />
+          {plano !== "local" && (
+            <Menu
+              borda="direita"
+              cabecalho={
+                <>
+                  <span className="menu-email">{email}</span>
+                  <span className="menu-plano">plano {plano}</span>
+                </>
+              }
+              itens={[
+                { rotulo: "Conta", aoEscolher: () => setDialogoConta({ aberto: true, erro: "" }) },
+                ...(papel === "owner" ? [{ rotulo: "Administração", aoEscolher: () => router.push("/admin") }] : []),
+                { rotulo: "Sair", aoEscolher: sair },
+              ]}
+              gatilho={({ aberto, alternar }) => (
+                <button
+                  className={"conta-btn" + (aberto ? " conta-btn-aberto" : "")}
+                  type="button"
+                  title={email}
+                  aria-label="Conta"
+                  aria-haspopup="menu"
+                  aria-expanded={aberto}
+                  onClick={alternar}
+                >
+                  {email.slice(0, 1).toUpperCase()}
+                </button>
+              )}
+            />
+          )}
         </div>
       </header>
 
